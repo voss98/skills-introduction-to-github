@@ -38,3 +38,4 @@ Thumbs.db
 
 # scroll-craft local verification files
 scrollcraft/builds/*/lab/
+scrollcraft/builds/*/concept/assets/

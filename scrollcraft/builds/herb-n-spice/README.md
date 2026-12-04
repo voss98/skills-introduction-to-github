@@ -30,3 +30,10 @@ menu boards become a normal wrapping grid.
 
 Files: `index.html` (page + bespoke JS), `scrollcraft.js` / `scrollcraft.css` (the skill's engine,
 unmodified), `BRIEF.md` (brief, feeling curve, score).
+
+## Concept version (`concept/`)
+
+A labelled copy for sharing as a hosted page: a permanent "Concept redesign, not the official website"
+banner, Order Online buttons that don't link anywhere, plain-text contact details, and no embedded map.
+It expects the photos in `concept/assets/` (logo, hero, coffee, order, about, g1 to g6 as .jpg). Those
+are copies of the restaurant's photos, so they are not committed to this public repository.
