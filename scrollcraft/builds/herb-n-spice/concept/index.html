@@ -80,6 +80,7 @@
   .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--sc-7);
     padding: var(--hdr) var(--sc-gutter) 0; max-width: calc(var(--sc-maxw) + 2 * var(--sc-gutter)); margin: 0 auto; }
   .hero { min-height: 100svh; }
+  #top { overflow-x: clip; }
   .hero__copy { position: relative; z-index: 5; max-width: 40rem; }
   .hero__kicker { font-size: var(--sc-t-sm); font-weight: 500; color: var(--sc-ink-soft); margin-bottom: var(--sc-5); }
   .hero h1 { font-size: clamp(2.6rem, 1.5rem + 3.4vw, 4.5rem); letter-spacing: var(--sc-track-tight); line-height: 1.02; }
@@ -132,108 +133,61 @@
   .taste figure img { width: 100%; height: 100%; object-fit: cover; }
   @media (max-width: 860px) { .taste__in { grid-template-columns: 1fr; gap: var(--sc-6); } .taste h2 { font-size: var(--sc-t-2xl); } }
 
-  /* ================= 3 · THE BUILDER (peak) ================= */
-  .wave { display: block; width: 100%; height: clamp(40px, 6vw, 90px); }
-  .builder { --sc-canvas: var(--forest); --sc-surface: #2D3D33; --sc-ink: #F3EFE3; --sc-ink-soft: #BCC8B7; --sc-accent: #A9D0A3; --sc-accent-ink: #1B251E;
-    --sc-hairline: color-mix(in oklab, #F3EFE3 14%, transparent);
-    background: var(--forest); color: var(--sc-ink); }
-  .builder :focus-visible { outline-color: var(--sc-accent); }
-  .builder__in { max-width: var(--sc-maxw); margin: 0 auto; padding: var(--sc-8) var(--sc-gutter) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sc-8); }
-  .board { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: center; gap: var(--sc-6); }
-  .board__plate { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .board__name { position: absolute; top: 12%; left: 0; right: 0; text-align: center; }
-  .board__name b { display: block; font: 600 var(--sc-t-xl)/1.1 var(--sc-font-display); }
-  .board__name span { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); font-variant-numeric: tabular-nums; }
-  .stack { position: relative; width: clamp(200px, 24vw, 340px); margin-top: 10%; }
-  .stack::after { content: ""; position: absolute; left: -14%; right: -14%; bottom: -14px; height: 22px; border-radius: 50%;
-    background: radial-gradient(closest-side, hsl(140 30% 4% / .55), transparent); z-index: 0; }
-  .layer { position: absolute; left: 50%; width: 100%; translate: -50% 0; background: var(--c); border-radius: 10px;
-    opacity: 0; transform: translate3d(0, -110px, 0) rotate(var(--tw, 0deg)); transition: transform 480ms cubic-bezier(.3, 1.35, .5, 1), opacity 180ms var(--sc-ease-out); }
-  .layer.on { opacity: 1; transform: translate3d(0, 0, 0) rotate(var(--tw, 0deg)); }
-  .layer--bread0 { background: linear-gradient(180deg, var(--crust-a), var(--crust-b)); border-radius: 12px 12px 26px 26px; box-shadow: inset 0 3px 0 #F0C88A; }
-  .layer--bread1 { background:
-      radial-gradient(ellipse 3px 2px at 22% 38%, #F7E6C2 98%, transparent) ,
-      radial-gradient(ellipse 3px 2px at 41% 24%, #F7E6C2 98%, transparent),
-      radial-gradient(ellipse 3px 2px at 63% 30%, #F7E6C2 98%, transparent),
-      radial-gradient(ellipse 3px 2px at 78% 48%, #F7E6C2 98%, transparent),
-      radial-gradient(ellipse 3px 2px at 33% 56%, #F7E6C2 98%, transparent),
-      linear-gradient(180deg, var(--crust-a), var(--crust-b));
-    border-radius: 50% 50% 14px 14px / 92% 92% 14px 14px; box-shadow: inset 0 -5px 0 #A9692C; }
-  .layer--meat { width: 106%; border-radius: 9px; background: repeating-linear-gradient(100deg, color-mix(in oklab, var(--c) 82%, white) 0 7px, var(--c) 7px 19px); }
-  .layer--leaf { width: 112%; border-radius: 40% 40% 50% 50% / 100% 100% 60% 60%; background: radial-gradient(circle at 10px 100%, var(--c) 9px, transparent 9.5px) 0 0 / 18px 100% repeat-x, linear-gradient(var(--c), var(--c)) 0 0 / 100% 70% no-repeat; }
-  .layer--cheese { width: 110%; border-radius: 3px; }
-  .layer--cheese::after { content: ""; position: absolute; left: 24%; top: 100%; width: 12px; height: 10px; background: var(--c); border-radius: 0 0 8px 8px; }
-  .layer--slice { width: 104%; border-radius: 0; background: radial-gradient(ellipse at center, var(--c) 0 60%, color-mix(in oklab, var(--c) 70%, black) 61% 66%, transparent 68%) 0 0 / 25% 100% repeat-x; }
-  .layer--sauce { width: 94%; border-radius: 999px; }
-  .layer--bits { width: 96%; border-radius: 999px; background: radial-gradient(circle, var(--c) 0 42%, transparent 46%) 0 0 / 13px 100% repeat-x, color-mix(in oklab, var(--c) 30%, transparent); }
-  .ledger { list-style: none; margin: 0; padding: 0; font-size: var(--sc-t-sm); line-height: 1.3; }
-  .ledger li { display: flex; align-items: center; gap: .6rem; padding: .42rem 0; border-bottom: 1px solid var(--sc-hairline); color: var(--sc-ink-soft); opacity: .5; transition: opacity 220ms var(--sc-ease-out), color 220ms var(--sc-ease-out); }
-  .ledger li.on { opacity: 1; color: var(--sc-ink); }
-  .ledger i { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px hsl(0 0% 100% / .2); }
-  .ledger__head { font: 600 var(--sc-t-xs)/1 var(--sc-font-text); letter-spacing: var(--sc-track-wide); text-transform: uppercase; color: var(--sc-ink-soft); margin-bottom: var(--sc-3); }
-
-  .menu-head { padding-top: var(--sc-7); }
-  .menu-head h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
-  .menu-head p { margin-top: var(--sc-4); color: var(--sc-ink-soft); max-width: 36ch; font-size: var(--sc-t-lg); }
-  .sw-list { list-style: none; margin: var(--sc-8) 0 0; padding: 0 0 24svh; }
-  .sw-item { min-height: 40svh; padding: var(--sc-5) 0; border-top: 1px solid var(--sc-hairline); display: grid; grid-template-columns: 1fr auto; gap: var(--sc-2) var(--sc-5); align-content: start; }
-  .sw-item h3 { font-size: var(--sc-t-2xl); letter-spacing: var(--sc-track-snug); }
-  .sw-name { all: unset; cursor: pointer; border-radius: 6px; }
-  .sw-name::before { content: ""; display: inline-block; width: .32em; height: .32em; margin-right: .35em; border-radius: 50%; background: var(--sc-accent); vertical-align: middle; transform: scale(0); transition: transform 200ms var(--sc-ease-out); }
-  .sw-item.is-active .sw-name::before { transform: scale(1); }
-  .sw-price { font: 600 var(--sc-t-lg)/1.2 var(--sc-font-display); font-variant-numeric: tabular-nums; padding-top: .35em; }
-  .sw-item.is-active .sw-price { color: var(--sc-accent); }
-  .sw-ing { grid-column: 1 / -1; color: var(--sc-ink-soft); max-width: 44ch; }
+  /* ================= 3 · THE MENU: deli letter board, no motion ================= */
+  .menu { background: var(--paper); padding: var(--sc-section) var(--sc-gutter); }
+  .menu__head { max-width: var(--sc-maxw); margin: 0 auto var(--sc-6); display: flex; justify-content: space-between; align-items: end; gap: var(--sc-5); flex-wrap: wrap; }
+  .menu__head h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .menu__head p { margin-top: var(--sc-3); color: var(--sc-ink-soft); font-size: var(--sc-t-lg); max-width: 40ch; }
+  .lboard { --felt: #1D2320; --chalk: #F3EFE3; --chalk-soft: #C9D0C4; --sign: #F2C14E;
+    max-width: var(--sc-maxw); margin: 0 auto; color: var(--chalk); border-radius: 16px;
+    background: repeating-linear-gradient(180deg, hsl(0 0% 100% / .035) 0 2px, transparent 2px 8px), var(--felt);
+    border: 12px solid #7E5331; box-shadow: inset 0 0 0 2px #5E3C22, inset 0 10px 24px hsl(0 0% 0% / .35), var(--sc-e3);
+    padding: clamp(18px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 72px); }
+  .lboard :focus-visible { outline-color: var(--sign); }
+  .cat__group + .cat__group { margin-top: var(--sc-7); }
+  .cat { font: 700 clamp(1rem, .9rem + .4vw, 1.25rem)/1.2 var(--sc-font-text); letter-spacing: .16em; text-transform: uppercase; color: var(--sign);
+    padding-bottom: var(--sc-3); border-bottom: 2px solid hsl(44 86% 63% / .5); margin: 0; scroll-margin-top: calc(var(--hdr) + 16px); }
+  .cat__photo { margin: var(--sc-4) 0 var(--sc-2); position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 1; }
+  @media (max-width: 860px) { .cat__photo { aspect-ratio: 2 / 1; } }
+  .cat__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cat__photo figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 11px; line-height: 1; padding: 5px 7px; border-radius: 6px; background: hsl(140 12% 10% / .78); color: var(--chalk); }
+  .tk { border-bottom: 1px solid hsl(44 30% 92% / .12); }
+  .tk summary { list-style: none; display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 13px 2px; cursor: pointer;
+    font: 600 clamp(.86rem, .8rem + .25vw, 1rem)/1.3 var(--sc-font-text); letter-spacing: .07em; text-transform: uppercase; }
+  .tk summary::-webkit-details-marker { display: none; }
+  .tk__name { min-width: 0; overflow-wrap: break-word; }
+  .tk__dots { flex: 1 1 12px; min-width: 12px; border-bottom: 2px dotted hsl(44 30% 92% / .35); transform: translateY(-4px); }
+  .tk__price { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tk__chev { flex: none; align-self: center; width: 9px; height: 9px; border-right: 2px solid var(--chalk-soft); border-bottom: 2px solid var(--chalk-soft); transform: rotate(45deg) translateY(-3px); transition: transform 180ms var(--sc-ease-out); }
+  .tk[open] .tk__chev { transform: rotate(-135deg) translateY(-2px); }
+  @media (hover: hover) and (pointer: fine) { .tk summary:hover .tk__name { color: var(--sign); } }
+  .tk[open] summary .tk__name { color: var(--sign); }
+  .tk__body { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--sc-4); padding: 2px 2px var(--sc-5); font-size: var(--sc-t-sm); line-height: 1.5; color: var(--chalk-soft); }
+  .tk__img { margin: 0; position: relative; width: 104px; height: 104px; border-radius: 10px; overflow: hidden; background: #2A322D; }
+  .tk__img img { width: 100%; height: 100%; object-fit: cover; }
+  .tk__img--ico { display: grid; place-items: center; color: var(--chalk); box-shadow: inset 0 0 0 1px hsl(44 30% 92% / .14); }
+  .tk__img--ico svg { width: 64px; height: 64px; }
+  .tk__desc { color: var(--chalk); }
+  .tk__lbl { margin-top: var(--sc-3); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sign); }
+  .tk__txt > :first-child { margin-top: 0; }
+  .tk__src { margin: 0 0 2px; font-style: italic; }
+  .tk__ings { list-style: none; margin: 4px 0 0; padding: 0; color: var(--chalk); }
+  .tk__ings li { display: inline; }
+  .tk__ings li + li::before { content: " · "; color: var(--chalk-soft); }
+  .tk__al { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk__al li { font-size: 12px; line-height: 1; padding: 6px 9px; border-radius: 999px; border: 1px solid hsl(44 86% 63% / .6); color: var(--sign); }
+  .tk__note { margin-top: 4px; font-size: 12px; color: var(--chalk-soft); }
+  .lboard__foot { grid-column: 1 / -1; margin-top: var(--sc-7); padding-top: var(--sc-4); border-top: 1px solid hsl(44 30% 92% / .16); font-size: var(--sc-t-xs); color: var(--chalk-soft); max-width: 80ch; }
   @media (max-width: 860px) {
-    .builder__in { grid-template-columns: 1fr; gap: 0; padding-top: var(--sc-6); }
-    .menu-head { order: -1; padding-top: 0; }
-    .board { height: 40svh; z-index: 4; background: var(--forest); grid-template-columns: 1.1fr .9fr; gap: var(--sc-4); margin: 0 calc(-1 * var(--sc-gutter)); padding: 0 var(--sc-gutter); border-bottom: 1px solid var(--sc-hairline); }
-    .board__name { top: 6%; }
-    .board__name b { font-size: var(--sc-t-lg); }
-    .stack { width: 38vw; margin-top: 18%; }
-    .ledger { font-size: var(--sc-t-xs); }
-    .ledger li { padding: .22rem 0; }
-    .sw-list { margin-top: var(--sc-4); padding-bottom: 30svh; }
-    .sw-item { min-height: 34svh; }
-    .sw-item h3 { font-size: var(--sc-t-xl); }
+    .lboard { grid-template-columns: minmax(0, 1fr); border-width: 8px; border-radius: 12px; margin: 0 calc(-.5 * var(--sc-gutter)); }
+    .lboard__col + .lboard__col { margin-top: var(--sc-7); }
+    .menu__head h2 { font-size: var(--sc-t-2xl); }
+    .menu__head p { font-size: var(--sc-t-base); }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .layer { transition: opacity 200ms linear; transform: rotate(var(--tw, 0deg)); }
-  }
-
-  /* ================= 4 · THE REST OF THE BOARD: pan ================= */
-  .more { background: var(--paper); }
-  .more [data-sc-stage] { display: flex; align-items: center; padding-top: var(--hdr); }
-  .rail { gap: var(--sc-5); padding: 0 var(--sc-gutter); align-items: stretch; }
-  .rail > * { flex: none; }
-  .rail__lead { width: clamp(17rem, 30vw, 26rem); align-self: center; padding-right: var(--sc-6); }
-  .rail__lead h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
-  .rail__lead p { margin-top: var(--sc-4); color: var(--sc-ink-soft); }
-  .mboard { width: clamp(17rem, 27vw, 23rem); background: var(--sc-surface); border-radius: 20px; padding: var(--sc-6) var(--sc-5); box-shadow: var(--sc-e2), var(--sc-edge); align-self: center; }
-  .mboard h3 { font-size: var(--sc-t-xl); padding-bottom: var(--sc-4); border-bottom: 2px solid var(--sc-ink); margin-bottom: var(--sc-2); }
-  .mboard ul { list-style: none; margin: 0; padding: 0; }
-  .mboard li { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--sc-4); padding: .62rem 0; border-bottom: 1px solid var(--sc-hairline); font-size: var(--sc-t-sm); }
-  .mboard li:last-child { border-bottom: 0; }
-  .mboard li b { font-weight: 600; }
-  .mboard li span { font-variant-numeric: tabular-nums; font-weight: 500; }
-  .mboard li small { grid-column: 1 / -1; color: var(--sc-ink-soft); font-size: var(--sc-t-xs); line-height: 1.45; margin-top: .15rem; }
-  .mboard__img { margin: calc(-1 * var(--sc-6)) calc(-1 * var(--sc-5)) var(--sc-5); border-radius: 20px 20px 0 0; overflow: hidden; aspect-ratio: 4 / 3; }
-  .mboard__img img { width: 100%; height: 100%; object-fit: cover; }
-  .rail__end { width: clamp(16rem, 24vw, 20rem); align-self: center; }
-  .rail__end p { font: 500 var(--sc-t-xl)/1.25 var(--sc-font-display); margin-bottom: var(--sc-5); }
-  @media (prefers-reduced-motion: no-preference) {
-    .rail > .mboard { opacity: clamp(.55, calc(var(--sc-p, 0) * 7 - var(--i) + 2.2), 1);
-      transform: translate3d(0, clamp(0px, calc((var(--i) - var(--sc-p, 0) * 7 - 1.2) * 22px), 36px), 0); }
-  }
-  @media (max-width: 860px) { .mboard { width: 78vw; } .rail__lead { width: 80vw; } .rail__lead h2 { font-size: var(--sc-t-2xl); } }
-
-  /* Reduced motion: the travel is gone, so the extra scroll it owned goes too.
-     The boards relay as an ordinary wrapping grid; the hero stops pinning. */
-  @media (prefers-reduced-motion: reduce) {
-    #top, #breakfast { height: auto !important; }
-    #breakfast [data-sc-stage] { position: relative; height: auto; overflow: visible; padding: calc(var(--hdr) + var(--sc-7)) 0 var(--sc-8); }
-    #breakfast .rail { flex-wrap: wrap; justify-content: center; align-items: flex-start; row-gap: var(--sc-6); max-width: var(--sc-maxw); margin: 0 auto; }
-    #breakfast .rail__lead, #breakfast .rail__end { width: 100%; max-width: 40rem; text-align: center; padding: 0; }
+  @media (max-width: 420px) {
+    .tk__body { grid-template-columns: 76px minmax(0, 1fr); gap: var(--sc-3); }
+    .tk__img { width: 76px; height: 76px; }
+    .tk__img--ico svg { width: 48px; height: 48px; }
   }
 
   /* ================= 5 · GALLERY: three depths ================= */
@@ -291,7 +245,7 @@
   .visit h2 { font-size: var(--sc-t-2xl); }
   .visit dl { margin: var(--sc-5) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--sc-3) var(--sc-5); }
   .visit dt { font-size: var(--sc-t-xs); letter-spacing: var(--sc-track-wide); text-transform: uppercase; color: var(--sc-ink-soft); padding-top: .25em; }
-  .visit dd { margin: 0; font-size: var(--sc-t-lg); }
+  .visit dd { margin: 0; font-size: var(--sc-t-lg); overflow-wrap: anywhere; }
   .visit dd a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .map { border-radius: 22px; overflow: hidden; box-shadow: var(--sc-e2); min-height: 22rem; background: #3f6446; }
   .map iframe { display: block; width: 100%; height: 100%; min-height: 22rem; border: 0; }
@@ -309,7 +263,7 @@
 
   /* ---------- concept build: permanent label, inert ordering ---------- */
   :root { --hdr: 104px; }
-  @media (max-width: 760px) { :root { --hdr: 140px; } .index { top: 96px !important; } .bar { height: var(--hdr); } }
+  @media (max-width: 760px) { :root { --hdr: 128px; } .concept { height: 28px; } .bar .bar__in { height: 60px; } .index { top: 88px !important; height: 40px !important; } .bar { height: var(--hdr); } }
   .concept { margin: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: .3em; padding: 0 var(--sc-gutter);
     background: #2E3D30; color: #F3EFE3; font-size: var(--sc-t-xs); white-space: nowrap; overflow: hidden; }
   .concept b { font-weight: 600; }
@@ -317,6 +271,7 @@
   @media (max-width: 860px) { .concept__long { display: none; } .concept__short { display: inline; } }
   .foot__btn { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
   .map { display: grid; place-items: center; background: #3F6446; }
+  @media (max-width: 860px) { .map, .map__card { min-height: 0; } .map { min-height: 13rem; } .visit dd { font-size: var(--sc-t-base); } }
   .map__card { text-align: center; padding: var(--sc-6); }
   .map__card p { font-size: var(--sc-t-lg); line-height: 1.4; }
   .map__card a { display: inline-block; margin-top: var(--sc-4); font-weight: 600; text-underline-offset: 3px; }
@@ -329,7 +284,7 @@
 </head>
 <body>
 
-<a class="btn btn--primary" href="#sandwiches" style="position:absolute;left:-999px;top:0" onfocus="this.style.left='12px'" onblur="this.style.left='-999px'">Skip to the menu</a>
+<a class="btn btn--primary" href="#menu" style="position:absolute;left:-999px;top:0" onfocus="this.style.left='12px'" onblur="this.style.left='-999px'">Skip to the menu</a>
 
 <header class="bar">
   <p class="concept"><b>Concept redesign</b><span class="concept__long"> · not the official Herb n' Spice website. A design study built from public content on herbsnspicehornell.com.</span><span class="concept__short"> · not the official website</span></p>
@@ -339,8 +294,7 @@
       <span>Herb n' Spice</span>
     </a>
     <nav class="index" aria-label="Menu index">
-      <a href="#sandwiches">Sandwiches</a>
-      <a href="#breakfast">Breakfast &amp; more</a>
+      <a href="#menu">Menu</a>
       <a href="#gallery">Gallery</a>
       <a href="#about">About</a>
       <a href="#visit">Visit</a>
@@ -360,7 +314,7 @@
         <p class="hero__sub">Fresh bread, pastries, soups and sandwiches, for breakfast and lunch.</p>
         <div class="hero__ctas">
           <button type="button" class="btn btn--primary" data-concept-order>Order Online</button>
-          <a class="btn btn--ghost" href="#sandwiches">See Menu</a>
+          <a class="btn btn--ghost" href="#menu">See Menu</a>
         </div>
       </div>
 
@@ -392,103 +346,31 @@
     </div>
   </section>
 
-  <!-- 3 · DELIGHT (peak): the menu builds the sandwich -->
-  <section id="sandwiches" class="builder" aria-labelledby="sw-h">
-    <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" style="background:var(--sc-canvas,#FAFAF7);background:#FAFAF7"><path d="M0 60 C 240 10, 480 10, 720 40 C 960 70, 1200 80, 1440 30 L1440 90 L0 90Z" fill="#233128"/></svg>
-    <div class="builder__in">
-      <div class="board" aria-hidden="true">
-        <div class="board__plate">
-          <p class="board__name"><b data-b-name>BBLT</b><span data-b-price>$11.00</span></p>
-          <div class="stack" data-b-stack></div>
-        </div>
-        <div>
-          <p class="ledger__head">On this one</p>
-          <ol class="ledger" data-b-ledger></ol>
-        </div>
-      </div>
-
+  <!-- 3 · THE MENU: a deli letter board, every item opens -->
+  <section id="menu" class="menu" aria-labelledby="menu-h">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-hoagie" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30c0-8 10-13 24-13s24 5 24 13z"/><path d="M7 34c4 3 7-1 10 1s6 3 9 0 6 2 9 0 6 2 9 0 6 2 9 0 5 1 4-1"/><path d="M8 39h48"/><path d="M9 43c0 3 9 5 23 5s23-2 23-5z"/><path d="M22 23l2-1M31 21l2 0M40 23l2 1"/></g></symbol>
+<symbol id="i-tri" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 50L32 12l22 38z"/><path d="M16 46L32 19l16 27z"/><path d="M22 41h20"/></g></symbol>
+<symbol id="i-eggsand" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 28c2-9 11-14 22-14s20 5 22 14z"/><path d="M8 33c6-3 42-3 48 0-3 4-45 4-48 0z"/><path d="M11 40h42c0 6-9 10-21 10s-21-4-21-10z"/><circle cx="32" cy="33" r="3.4"/></g></symbol>
+<symbol id="i-plate" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="16"/><circle cx="26" cy="28" r="5"/><circle cx="26" cy="28" r="1.6"/><path d="M33 38c3-2 5 1 8-1s5 0 6-2"/><path d="M33 42c3-2 5 1 8-1"/></g></symbol>
+<symbol id="i-pancakes" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="32" cy="24" rx="20" ry="6"/><path d="M12 24v6c0 3 9 6 20 6s20-3 20-6v-6"/><path d="M12 30v6c0 3 9 6 20 6s20-3 20-6v-6"/><path d="M12 36v6c0 3 9 6 20 6s20-3 20-6v-6"/><rect x="28" y="20" width="8" height="5" rx="1"/></g></symbol>
+<symbol id="i-toast" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 40V24c0-6 4-9 10-9s10 3 10 9v16z" transform="rotate(-10 20 30)"/><path d="M34 46V28c0-6 4-9 10-9s10 3 10 9v18z" transform="rotate(8 44 34)"/><path d="M38 34l8 4M38 40l6 3"/></g></symbol>
+<symbol id="i-bacon" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22c6-6 10 4 16-2s10 4 16-2 10 4 16-2v8c-6 6-10-4-16 2s-10-4-16 2-10-4-16 2z"/><path d="M8 40c6-6 10 4 16-2s10 4 16-2 10 4 16-2v8c-6 6-10-4-16 2s-10-4-16 2-10-4-16 2z"/></g></symbol>
+<symbol id="i-patty" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="12" y="18" width="40" height="28" rx="12"/><path d="M20 26l6 6M28 24l8 8M38 26l6 6M22 36l4 4M34 36l4 4"/></g></symbol>
+<symbol id="i-bowl" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30h48c0 12-10 20-24 20S8 42 8 30z"/><path d="M24 50h16"/><path d="M18 29c0-6 5-9 9-7 1-5 8-6 10-1 4-2 9 1 9 8"/></g></symbol>
+</defs></svg>
+    <div class="menu__head">
       <div>
-        <div class="menu-head">
-          <h2 id="sw-h">Sandwiches</h2>
-          <p>Scroll the list and each one goes together on the board, in the order it's built.</p>
-        </div>
-        <ol class="sw-list">
-          <li class="sw-item"><h3><button class="sw-name" type="button">BBLT</button></h3><span class="sw-price">$11.00</span><p class="sw-ing">Thick Sliced Bacon, Bacon Jam, Lettuce, Tomatoes, Herb n' Spice Aioli</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Caprese</button></h3><span class="sw-price">$10.00</span><p class="sw-ing">Fresh Mozzarella, Tomatoes, Pesto, Lettuce, Drizzle of Balsamic Reduction</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Turkey Club</button></h3><span class="sw-price">$12.00</span><p class="sw-ing">Roasted Turkey, Garlic &amp; Herb Cheese Spread, Bacon, Lettuce, Tomatoes, Herb n' Spice Aioli, Red Wine Vinegar</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Cuban</button></h3><span class="sw-price">$11.00</span><p class="sw-ing">MOJO Roasted Pork Loin, Ham, Swiss Cheese, Dill Pickles, Sweet &amp; Tangy Mustard</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Garden Veggie</button></h3><span class="sw-price">$10.00</span><p class="sw-ing">Tomatoes, Cucumbers, Lettuce, Bell Peppers, Pickled Red Onions, Roasted Red Pepper Hummus Spread</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Italian Sandwich</button></h3><span class="sw-price">$12.00</span><p class="sw-ing">Pepperoni, Salami, Ham, Provolone Cheese, Diced Jalapeños, House-Made Hoagie Spread, Herb n' Spice Aioli, Garlic Oil</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Pesto Turkey</button></h3><span class="sw-price">$11.00</span><p class="sw-ing">Roasted Turkey, Fresh Mozzarella, Tomato, Lettuce, Pesto, Garlic Oil</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Roasted Chicken</button></h3><span class="sw-price">$11.00</span><p class="sw-ing">Roasted Chicken Thigh, Sharp White Cheddar, Lettuce, Tomato, Honey Mustard Dijon Vinaigrette</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Sweet Kick Philly</button></h3><span class="sw-price">$12.00</span><p class="sw-ing">Roast Beef, Provolone Cheese, Sautéed Red Onion, Roasted Red Peppers, Sweet Heat Jalapeño Aioli</p></li>
-          <li class="sw-item"><h3><button class="sw-name" type="button">Tangy Beef &amp; Slaw</button></h3><span class="sw-price">$12.00</span><p class="sw-ing">Roast Beef, Sharp White Cheddar, Sweet Heat Slaw, Diced Jalapeños, Sweet &amp; Tangy Mustard</p></li>
-        </ol>
+        <h2 id="menu-h">Menu</h2>
+        <p>Tap any item for its picture, ingredients and likely allergens.</p>
       </div>
+      <button type="button" class="btn btn--ghost" data-open-all aria-pressed="false">Open all</button>
     </div>
-    <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" style="background:#F1F2EC"><path d="M0 0 L1440 0 L1440 40 C 1200 90, 960 80, 720 50 C 480 20, 240 30, 0 70Z" fill="#233128"/></svg>
-  </section>
-
-  <!-- 4 · CURIOSITY: the rest of the board, sideways -->
-  <section id="breakfast" class="more" data-sc-act="pan" data-sc-span="3.6" aria-labelledby="more-h">
-    <div data-sc-stage>
-      <div class="rail" data-sc-pan="0.04">
-        <div class="rail__lead">
-          <h2 id="more-h">Breakfast, sides &amp; the little ones</h2>
-          <p>Mornings, kids, the salad bar and something sweet.</p>
-        </div>
-        <article class="mboard" style="--i:1">
-          <h3>Breakfast</h3>
-          <ul>
-            <li><b>Bacon Jam Sandwich</b><span>$9.00</span><small>Bacon jam, white cheddar, hashbrown &amp; egg</small></li>
-            <li><b>Bacon Egg &amp; Cheese</b><span>$7.00</span></li>
-            <li><b>Breakfast Plate</b><span>$10.00</span><small>2 Eggs, Bacon or Sausage, Hash Brown Patty, &amp; Toast</small></li>
-            <li><b>Buttermilk Pancake Stack</b><span>$8.00</span></li>
-            <li><b>Egg &amp; Cheese Sandwich</b><span>$5.00</span></li>
-            <li><b>French Toast Stack</b><span>$8.00</span></li>
-            <li><b>Sausage Egg &amp; Cheese</b><span>$7.00</span></li>
-          </ul>
-        </article>
-        <article class="mboard" style="--i:2">
-          <h3>Breakfast Sides</h3>
-          <ul>
-            <li><b>2 French Toast</b><span>$6.00</span></li>
-            <li><b>Bacon</b><span>$4.00</span></li>
-            <li><b>English Muffin</b><span>$3.00</span></li>
-            <li><b>Hashbrown Patty</b><span>$3.00</span></li>
-          </ul>
-        </article>
-        <article class="mboard" style="--i:3">
-          <h3>Kids Menu</h3>
-          <ul>
-            <li><b>Kids Grilled Cheese</b><span>$6.00</span></li>
-            <li><b>Kids Ham &amp; Cheese</b><span>$7.00</span></li>
-            <li><b>Kids PB &amp; Jelly</b><span>$6.00</span></li>
-            <li><b>Kids Turkey &amp; Cheese</b><span>$7.00</span></li>
-          </ul>
-        </article>
-        <article class="mboard" style="--i:4">
-          <div class="mboard__img"><img src="assets/g5.jpg" width="800" height="600" alt="A bowl of soup topped with green onion on a wooden board" loading="lazy"></div>
-          <h3>Soup &amp; Salad</h3>
-          <ul>
-            <li><b>All U Can Eat Salad Bar</b><span>$14.00</span></li>
-            <li><b>Single Trip Salad Bar</b><span>$9.00</span></li>
-            <li><b>Soup of the day</b><span>$6.00</span></li>
-            <li><b>Kick Slaw</b><span>$3.00</span></li>
-          </ul>
-        </article>
-        <article class="mboard" style="--i:5">
-          <div class="mboard__img"><img src="assets/g3.jpg" width="800" height="600" alt="Blueberry muffins cooling on a wire rack" loading="lazy"></div>
-          <h3>Sweet Treats</h3>
-          <ul>
-            <li><b>Blueberry Muffin</b><span>$3.00</span></li>
-          </ul>
-        </article>
-        <div class="rail__end">
-          <p>Hungry already? Skip the wait.</p>
-          <button type="button" class="btn btn--primary" data-concept-order>Order Online</button>
-        </div>
-      </div>
+    <div class="lboard">
+      <div class="lboard__col"><div class="cat__group"><h3 class="cat" id="m-sandwiches">Sandwiches</h3><figure class="cat__photo"><img src="assets/g6.jpg" alt="One of the shop's sandwiches with lettuce and tomato, kettle chips on the side" width="600" height="300" loading="lazy"><figcaption>Shop photo</figcaption></figure><details class="tk"><summary><span class="tk__name">BBLT</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Thick Sliced Bacon</li><li>Bacon Jam</li><li>Lettuce</li><li>Tomatoes</li><li>Herb n&#x27; Spice Aioli</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Caprese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Fresh Mozzarella</li><li>Tomatoes</li><li>Pesto</li><li>Lettuce</li><li>Drizzle of Balsamic Reduction</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Tree nuts (pine nuts in pesto)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Turkey Club</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Turkey</li><li>Garlic &amp; Herb Cheese Spread</li><li>Bacon</li><li>Lettuce</li><li>Tomatoes</li><li>Herb n&#x27; Spice Aioli</li><li>Red Wine Vinegar</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Cuban</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>MOJO Roasted Pork Loin</li><li>Ham</li><li>Swiss Cheese</li><li>Dill Pickles</li><li>Sweet &amp; Tangy Mustard</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Mustard</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Garden Veggie</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Tomatoes</li><li>Cucumbers</li><li>Lettuce</li><li>Bell Peppers</li><li>Pickled Red Onions</li><li>Roasted Red Pepper Hummus Spread</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li><li>Sesame (tahini in hummus)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Italian Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Pepperoni</li><li>Salami</li><li>Ham</li><li>Provolone Cheese</li><li>Diced Jalapeños</li><li>House-Made Hoagie Spread</li><li>Herb n&#x27; Spice Aioli</li><li>Garlic Oil</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Pesto Turkey</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Turkey</li><li>Fresh Mozzarella</li><li>Tomato</li><li>Lettuce</li><li>Pesto</li><li>Garlic Oil</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Tree nuts (pine nuts in pesto)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Roasted Chicken</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Chicken Thigh</li><li>Sharp White Cheddar</li><li>Lettuce</li><li>Tomato</li><li>Honey Mustard Dijon Vinaigrette</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Mustard</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Sweet Kick Philly</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roast Beef</li><li>Provolone Cheese</li><li>Sautéed Red Onion</li><li>Roasted Red Peppers</li><li>Sweet Heat Jalapeño Aioli</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Tangy Beef &amp; Slaw</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roast Beef</li><li>Sharp White Cheddar</li><li>Sweet Heat Slaw</li><li>Diced Jalapeños</li><li>Sweet &amp; Tangy Mustard</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li><li>Mustard</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-kids">Kids Menu</h3><details class="tk"><summary><span class="tk__name">Kids Grilled Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A grilled cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids Ham &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A ham and cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Ham</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids PB &amp; Jelly</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A peanut butter and jelly sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Peanut butter</li><li>Jelly</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Peanut</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids Turkey &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A turkey and cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Turkey</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details></div></div>
+      <div class="lboard__col"><div class="cat__group"><h3 class="cat" id="m-breakfast">Breakfast</h3><details class="tk"><summary><span class="tk__name">Bacon Jam Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$9.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Bacon jam</li><li>white cheddar</li><li>hashbrown &amp; egg</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Bacon Egg &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of bacon, egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Bacon</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Breakfast Plate</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-plate"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>2 Eggs</li><li>Bacon or Sausage</li><li>Hash Brown Patty</li><li>&amp; Toast</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Buttermilk Pancake Stack</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$8.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-pancakes"/></svg></div><div class="tk__txt"><p class="tk__desc">A stack of buttermilk pancakes.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Buttermilk pancakes</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Egg &amp; Cheese Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$5.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">French Toast Stack</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$8.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-toast"/></svg></div><div class="tk__txt"><p class="tk__desc">A stack of French toast.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>French toast</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Sausage Egg &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of sausage, egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Sausage</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-breakfast-sides">Breakfast Sides</h3><details class="tk"><summary><span class="tk__name">2 French Toast</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-toast"/></svg></div><div class="tk__txt"><p class="tk__desc">Two slices of French toast, as a side.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>French toast</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Bacon</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$4.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bacon"/></svg></div><div class="tk__txt"><p class="tk__desc">A side of bacon.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bacon</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">None of the major allergens are in the listed ingredients.</p></div></div></details><details class="tk"><summary><span class="tk__name">English Muffin</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">An English muffin, as a side.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>English muffin</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Hashbrown Patty</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-patty"/></svg></div><div class="tk__txt"><p class="tk__desc">A hash brown patty, as a side.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Hash brown patty</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">None of the major allergens are in the listed ingredients.</p></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-sides">Sides, Soup &amp; Salad</h3><details class="tk"><summary><span class="tk__name">All U Can Eat Salad Bar</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$14.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">As many trips to the salad bar as you like.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Single Trip Salad Bar</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$9.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">One trip to the salad bar.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Soup of the day</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/g5.jpg" alt="A bowl of soup topped with green onion" width="300" height="300" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">The soup changes day to day, so ask what&#x27;s on.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Kick Slaw</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">A side of the house Kick Slaw.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Slaw</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Egg</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-sweets">Sweet Treats</h3><details class="tk"><summary><span class="tk__name">Blueberry Muffin</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/g3.jpg" alt="Blueberry muffins on a wire rack" width="300" height="300" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">A blueberry muffin.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Blueberry muffin</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details></div></div>
+      <p class="lboard__foot">Allergens here are worked out from the menu's ingredient lists and are not confirmed by the shop. Kitchens share equipment, so if you have a food allergy, please ask the staff before ordering.</p>
     </div>
   </section>
 
@@ -560,7 +442,7 @@
         <img src="assets/logo.jpg" width="40" height="40" alt="">
         <span>Concept redesign, not affiliated with or endorsed by Herb n' Spice Sandwich Co. Content and photos from herbsnspicehornell.com.</span>
         <nav aria-label="Footer">
-          <a href="#sandwiches">Menu</a>
+          <a href="#menu">Menu</a>
           <button type="button" class="foot__btn" data-concept-order>Order Online</button>
         </nav>
       </div>
@@ -587,110 +469,22 @@ ScrollCraft.mount(document.body);
    is built. Scroll back and it comes apart. Everything is computed from the
    real ingredient text in the list markup above.
 --------------------------------------------------------------------------- */
-(function builder() {
-  var root = document.querySelector('.builder');
-  if (!root) return;
-  var stack = root.querySelector('[data-b-stack]');
-  var ledger = root.querySelector('[data-b-ledger]');
-  var nameEl = root.querySelector('[data-b-name]');
-  var priceEl = root.querySelector('[data-b-price]');
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var small = matchMedia('(max-width: 860px)');
-
-  // keyword -> [kind, colour]. Order matters: spreads before the thing they are made of.
-  var KINDS = [
-    [/jam/, 'sauce', '#7A3B22'], [/hummus/, 'sauce', '#D8935C'], [/cheese spread/, 'sauce', '#EFE6CC'],
-    [/hoagie spread/, 'sauce', '#C9542F'], [/jalape.*aioli/, 'sauce', '#E5BC6E'], [/aioli/, 'sauce', '#EFE1B8'],
-    [/pesto/, 'sauce', '#5C8B32'], [/balsamic/, 'sauce', '#4B2721'], [/vinaigrette/, 'sauce', '#D6B04A'],
-    [/vinegar/, 'sauce', '#9A3442'], [/mustard/, 'sauce', '#D7A422'], [/oil/, 'sauce', '#E6C55A'],
-    [/slaw/, 'leaf', '#D9E2B0'], [/lettuce/, 'leaf', '#7EAB4B'],
-    [/bacon/, 'meat', '#B4553A'], [/turkey/, 'meat', '#E0C29A'], [/pork/, 'meat', '#C48F65'], [/ham/, 'meat', '#E9A8A0'],
-    [/chicken/, 'meat', '#D5A266'], [/beef/, 'meat', '#8E4B3C'],
-    [/pepperoni/, 'slice', '#B23A28'], [/salami/, 'slice', '#A54A48'], [/mozzarella/, 'slice', '#F5F1E6'],
-    [/swiss/, 'cheese', '#F2DD8E'], [/provolone/, 'cheese', '#F1E3B1'], [/cheddar/, 'cheese', '#F4EEDC'],
-    [/tomato/, 'slice', '#D9442E'], [/cucumber/, 'slice', '#A9CB86'],
-    [/pickle/, 'bits', '#8DA547'], [/jalape/, 'bits', '#4E8B3A'], [/onion/, 'bits', '#A0558A'], [/pepper/, 'bits', '#D9482E']
-  ];
-  var H = { bread0: 44, bread1: 80, meat: 25, leaf: 22, cheese: 11, slice: 20, sauce: 9, bits: 16 };
-  if (small.matches) Object.keys(H).forEach(function (k) { H[k] = Math.round(H[k] * 0.72); });
-  function kindOf(name) {
-    var s = name.toLowerCase();
-    for (var i = 0; i < KINDS.length; i++) if (KINDS[i][0].test(s)) return { k: KINDS[i][1], c: KINDS[i][2] };
-    return { k: 'slice', c: '#CDBB94' };
+/* open or close every menu item at once */
+(function openAll() {
+  var btn = document.querySelector('[data-open-all]');
+  if (!btn) return;
+  var items = Array.prototype.slice.call(document.querySelectorAll('.tk'));
+  function sync() {
+    var all = items.every(function (d) { return d.open; });
+    btn.textContent = all ? 'Close all' : 'Open all';
+    btn.setAttribute('aria-pressed', all ? 'true' : 'false');
   }
-
-  var items = Array.prototype.map.call(root.querySelectorAll('.sw-item'), function (el) {
-    return {
-      el: el,
-      name: el.querySelector('.sw-name').textContent.trim(),
-      price: el.querySelector('.sw-price').textContent.trim(),
-      ings: el.querySelector('.sw-ing').textContent.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
-    };
+  btn.addEventListener('click', function () {
+    var open = !items.every(function (d) { return d.open; });
+    items.forEach(function (d) { d.open = open; });
+    sync();
   });
-
-  var cur = -1, layers = [];
-  function build(idx) {
-    var it = items[idx];
-    stack.textContent = ''; ledger.textContent = ''; layers = [];
-    var seq = [{ n: 'Freshly baked bread', k: 'bread0', c: '#D39A52' }]
-      .concat(it.ings.map(function (n) { var o = kindOf(n); return { n: n, k: o.k, c: o.c }; }))
-      .concat([{ n: null, k: 'bread1', c: '' }]);
-    var y = 0;
-    seq.forEach(function (L, i) {
-      var d = document.createElement('div');
-      d.className = 'layer layer--' + L.k;
-      d.style.setProperty('--c', L.c);
-      d.style.setProperty('--tw', (((i * 37) % 5) - 2) * 0.6 + 'deg');
-      d.style.height = H[L.k] + 'px';
-      d.style.bottom = y + 'px';
-      d.style.zIndex = i + 1;
-      y += H[L.k] - (L.k === 'sauce' ? 1 : 3);
-      stack.appendChild(d);
-      if (L.n) {
-        var li = document.createElement('li');
-        var dot = document.createElement('i'); dot.style.setProperty('--c', L.c);
-        li.appendChild(dot); li.appendChild(document.createTextNode(L.n));
-        ledger.appendChild(li); d._li = li;
-      }
-      layers.push(d);
-    });
-    stack.style.height = y + 'px';
-    nameEl.textContent = it.name; priceEl.textContent = it.price;
-    items.forEach(function (o, i) { o.el.classList.toggle('is-active', i === idx); });
-  }
-
-  function lineY() { return innerHeight * (small.matches ? 0.66 : 0.5); }
-  function update() {
-    var line = lineY(), idx = 0;
-    for (var i = 0; i < items.length; i++) if (items[i].el.getBoundingClientRect().top <= line) idx = i;
-    if (idx !== cur) { cur = idx; build(idx); }
-    var r = items[idx].el.getBoundingClientRect();
-    var t = Math.min(1, Math.max(0, (line - r.top) / r.height));
-    var n = layers.length;
-    layers.forEach(function (d, k) {
-      var th = k === 0 ? -1 : 0.04 + (k - 1) * (0.62 / (n - 1));
-      var on = t >= th;
-      if (d.classList.contains('on') !== on) {
-        d.classList.toggle('on', on);
-        if (d._li) d._li.classList.toggle('on', on);
-      }
-    });
-  }
-
-  var ticking = false;
-  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(function () { ticking = false; update(); }); } }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
-  update();
-
-  // tap a name: scroll so that sandwich is three-quarters built
-  items.forEach(function (it) {
-    it.el.querySelector('.sw-name').addEventListener('click', function () {
-      var r = it.el.getBoundingClientRect();
-      var target = scrollY + r.top - lineY() + r.height * 0.75;
-      scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
-    });
-  });
+  items.forEach(function (d) { d.addEventListener('toggle', sync); });
 })();
 
 /* the index marks where you are */

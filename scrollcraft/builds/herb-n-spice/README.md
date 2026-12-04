@@ -35,5 +35,8 @@ unmodified), `BRIEF.md` (brief, feeling curve, score).
 
 A labelled copy for sharing as a hosted page: a permanent "Concept redesign, not the official website"
 banner, Order Online buttons that don't link anywhere, plain-text contact details, and no embedded map.
+It also differs in layout: the hero is still, and the menu is a deli-style letter board with no motion,
+where every item opens to show a picture, its ingredients and likely allergens (inferred from the
+listed ingredients, with a note to ask staff).
 It expects the photos in `concept/assets/` (logo, hero, coffee, order, about, g1 to g6 as .jpg). Those
 are copies of the restaurant's photos, so they are not committed to this public repository.
