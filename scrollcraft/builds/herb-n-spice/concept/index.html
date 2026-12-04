@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herb n' Spice concept redesign</title>
+<meta name="description" content="Fresh sandwiches, bold flavor, every day. Breakfast, lunch, soup and salad bar at 120 Main St, Hornell, NY.">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  :root {
+    --sc-canvas:     #FAFAF7;
+    --sc-surface:    #FFFFFF;
+    --sc-ink:        #2E3D30;
+    --sc-ink-soft:   #56665A;
+    --sc-accent:     #4E7955;
+    --sc-accent-ink: #FFFFFF;
+    --sc-font-display: "Lora", Georgia, serif;
+    --sc-font-text:    "Inter", system-ui, sans-serif;
+    --sc-shadow-color: 135 30% 12%;
+
+    --hdr: 72px;
+    --paper: #F1F2EC;
+    --forest: #233128;
+    --crust-a: #E4AA60;
+    --crust-b: #BD7A36;
+  }
+  @media (max-width: 760px) { :root { --hdr: 108px; } }
+
+  html { scroll-padding-top: var(--hdr); }
+  h1, h2, h3 { font-family: var(--sc-font-display); font-weight: 600; letter-spacing: var(--sc-track-snug); line-height: var(--sc-leading-tight); margin: 0; text-wrap: balance; }
+  p { margin: 0; text-wrap: pretty; }
+  a { color: inherit; }
+
+  /* ---------- buttons: one radius scale for the page (12px) ---------- */
+  .btn {
+    display: inline-flex; align-items: center; gap: .5em;
+    padding: .82em 1.3em; border-radius: var(--sc-r-md);
+    font: 600 var(--sc-t-sm)/1 var(--sc-font-text); letter-spacing: .01em;
+    text-decoration: none; white-space: nowrap; cursor: pointer; border: 0;
+    transition: transform 140ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out), box-shadow 160ms var(--sc-ease-out);
+  }
+  .btn:active { transform: translateY(1px) scale(.98); }
+  .btn--primary { background: var(--sc-accent); color: var(--sc-accent-ink); box-shadow: var(--sc-e1); }
+  .btn--ghost { background: transparent; color: var(--sc-ink); box-shadow: inset 0 0 0 1.5px var(--sc-hairline-strong); }
+  @media (hover: hover) and (pointer: fine) {
+    .btn--primary:hover { background: #426A49; box-shadow: var(--sc-e2); }
+    .btn--ghost:hover { box-shadow: inset 0 0 0 1.5px var(--sc-ink); }
+  }
+  :focus-visible { outline: 2.5px solid var(--sc-accent); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- header: an index of the menu, and it jumps ---------- */
+  .bar {
+    position: fixed; inset: 0 0 auto; z-index: var(--sc-z-chrome);
+    background: color-mix(in oklab, var(--sc-canvas) 94%, transparent);
+    border-bottom: 1px solid var(--sc-hairline);
+  }
+  .bar__in { height: 72px; max-width: var(--sc-maxw); margin: 0 auto; padding: 0 var(--sc-gutter); display: flex; align-items: center; gap: var(--sc-5); }
+  .mark { display: flex; align-items: center; gap: .7rem; text-decoration: none; flex: none; }
+  .mark img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; box-shadow: var(--sc-e1); }
+  .mark span { font: 600 1.15rem/1 var(--sc-font-display); letter-spacing: -.01em; }
+  .index { display: flex; gap: var(--sc-1); margin-left: auto; }
+  .index a { text-decoration: none; font-size: var(--sc-t-sm); font-weight: 500; padding: .5em .8em; border-radius: var(--sc-r-sm); color: var(--sc-ink-soft); transition: color 150ms var(--sc-ease-out), background-color 150ms var(--sc-ease-out); }
+  .index a[aria-current="true"] { color: var(--sc-ink); background: color-mix(in oklab, var(--sc-accent) 12%, transparent); }
+  @media (hover: hover) and (pointer: fine) { .index a:hover { color: var(--sc-ink); } }
+  @media (max-width: 760px) {
+    .bar { height: var(--hdr); background: var(--sc-canvas); }
+    .bar__in { height: 64px; }
+    .mark span { display: none; }
+    .bar .btn { margin-left: auto; }
+    .index { position: absolute; left: 0; right: 0; top: 64px; height: 44px; margin: 0; padding: 0 var(--sc-gutter); align-items: center; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--sc-hairline); }
+    .index::-webkit-scrollbar { display: none; }
+    .index a { flex: none; }
+  }
+
+  /* ================= 1 · HERO: three planes, driven from --sc-p ================= */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: var(--sc-7);
+    padding: var(--hdr) var(--sc-gutter) 0; max-width: calc(var(--sc-maxw) + 2 * var(--sc-gutter)); margin: 0 auto; }
+  .hero { min-height: 100svh; }
+  #top { overflow-x: clip; }
+  .hero__copy { position: relative; z-index: 5; max-width: 40rem; }
+  .hero__kicker { font-size: var(--sc-t-sm); font-weight: 500; color: var(--sc-ink-soft); margin-bottom: var(--sc-5); }
+  .hero h1 { font-size: clamp(2.6rem, 1.5rem + 3.4vw, 4.5rem); letter-spacing: var(--sc-track-tight); line-height: 1.02; }
+  .hero h1 em { font-style: italic; color: var(--sc-accent); }
+  .hero__sub { margin-top: var(--sc-5); font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 30ch; }
+  .hero__ctas { display: flex; gap: var(--sc-3); margin-top: var(--sc-6); flex-wrap: wrap; }
+
+  .scene { position: relative; height: min(76svh, 44rem); }
+  .plane { position: absolute; will-change: transform; }
+  .plane--back { inset: 4% calc(-1 * var(--sc-gutter)) 4% 16%; background: var(--sc-accent); border-radius: 32px 0 0 32px; overflow: hidden;
+    transform: translate3d(0, calc(var(--sc-p, 0) * -28px), 0); }
+  .plane--back svg { position: absolute; inset: -6% -10%; width: 120%; height: 112%; max-width: none; }
+  .swoosh { fill: none; stroke: #CFE0CC; stroke-width: 54; stroke-linecap: round; opacity: .55;
+    stroke-dasharray: 1900; stroke-dashoffset: calc(380 - var(--sc-p, 0) * 380); }
+  .plane--card { left: 2%; top: 13%; width: 66%; aspect-ratio: 1 / 1.02;
+    transform: translate3d(0, calc(var(--sc-p, 0) * -70px), 0) rotate(calc(-5deg + var(--sc-p, 0) * 5deg)) scale(calc(1 + var(--sc-p, 0) * .05)); }
+  .card { width: 100%; height: 100%; border-radius: 26px; overflow: hidden; box-shadow: var(--sc-e3); background: #6b4a2c; }
+  .card img { width: 100%; height: 100%; object-fit: cover; }
+  .card__tag { position: absolute; right: -12%; bottom: 10%; z-index: 2; background: var(--sc-surface); color: var(--sc-ink); padding: .7rem 1rem; border-radius: var(--sc-r-md); box-shadow: var(--sc-e2);
+    font-size: var(--sc-t-sm); line-height: 1.35; max-width: 15rem;
+    opacity: clamp(0, calc((var(--sc-p, 0) - .3) * 4), 1); transform: translate3d(0, calc((1 - var(--sc-p, 0)) * 16px), 0); }
+  .card__tag b { display: block; font-family: var(--sc-font-display); font-size: 1.05rem; }
+  .plane--herbs { inset: 0; pointer-events: none; transform: translate3d(0, calc(var(--sc-p, 0) * -190px), 0); }
+  .plane--seeds { inset: 0; pointer-events: none; transform: translate3d(0, calc(var(--sc-p, 0) * -300px), 0); }
+  .plane--herbs svg, .plane--seeds svg { position: absolute; max-width: none; }
+  .sprig-a { width: 30%; left: -9%; bottom: -6%; transform: rotate(-24deg); filter: drop-shadow(0 10px 14px hsl(135 30% 12% / .28)); }
+  .sprig-b { width: 26%; right: 6%; top: 0%; transform: rotate(32deg); filter: drop-shadow(0 8px 12px hsl(135 30% 12% / .25)); }
+  .basil   { width: 20%; left: 34%; bottom: 0%; transform: rotate(-12deg); filter: drop-shadow(0 10px 14px hsl(135 30% 12% / .3)); }
+  .seeds   { inset: 0; width: 100%; height: 100%; }
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: var(--sc-4); align-content: start; padding-top: calc(var(--hdr) + var(--sc-6)); }
+    .hero h1 { font-size: var(--sc-t-2xl); }
+    .hero__sub { font-size: var(--sc-t-base); }
+    .hero__kicker { margin-bottom: var(--sc-3); }
+    .hero__ctas { margin-top: var(--sc-5); }
+    .scene { height: 44svh; }
+    .hero { min-height: 0; padding-bottom: var(--sc-6); }
+    .plane--card { width: 62%; left: 6%; top: 8%; }
+    .plane--back { left: 22%; }
+    .card__tag { display: none; }
+  }
+
+  /* ================= 2 · TASTE: a slow wipe, lots of air ================= */
+  .taste { padding: var(--sc-section) var(--sc-gutter); }
+  .taste__in { max-width: var(--sc-maxw); margin: 0 auto; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--sc-8) var(--sc-9); align-items: end; }
+  .taste h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .taste h2 em { font-style: italic; }
+  .taste p { margin-top: var(--sc-6); font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 34ch; }
+  .taste figure { margin: 0; border-radius: 28px; overflow: hidden; box-shadow: var(--sc-e2); aspect-ratio: 16 / 11; }
+  .taste figure img { width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 860px) { .taste__in { grid-template-columns: 1fr; gap: var(--sc-6); } .taste h2 { font-size: var(--sc-t-2xl); } }
+
+  /* ================= 3 · THE MENU: deli letter board, no motion ================= */
+  .menu { background: var(--paper); padding: var(--sc-section) var(--sc-gutter); }
+  .menu__head { max-width: var(--sc-maxw); margin: 0 auto var(--sc-6); display: flex; justify-content: space-between; align-items: end; gap: var(--sc-5); flex-wrap: wrap; }
+  .menu__head h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .menu__head p { margin-top: var(--sc-3); color: var(--sc-ink-soft); font-size: var(--sc-t-lg); max-width: 40ch; }
+  .lboard { --felt: #1D2320; --chalk: #F3EFE3; --chalk-soft: #C9D0C4; --sign: #F2C14E;
+    max-width: var(--sc-maxw); margin: 0 auto; color: var(--chalk); border-radius: 16px;
+    background: repeating-linear-gradient(180deg, hsl(0 0% 100% / .035) 0 2px, transparent 2px 8px), var(--felt);
+    border: 12px solid #7E5331; box-shadow: inset 0 0 0 2px #5E3C22, inset 0 10px 24px hsl(0 0% 0% / .35), var(--sc-e3);
+    padding: clamp(18px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 72px); }
+  .lboard :focus-visible { outline-color: var(--sign); }
+  .cat__group + .cat__group { margin-top: var(--sc-7); }
+  .cat { font: 700 clamp(1rem, .9rem + .4vw, 1.25rem)/1.2 var(--sc-font-text); letter-spacing: .16em; text-transform: uppercase; color: var(--sign);
+    padding-bottom: var(--sc-3); border-bottom: 2px solid hsl(44 86% 63% / .5); margin: 0; scroll-margin-top: calc(var(--hdr) + 16px); }
+  .cat__photo { margin: var(--sc-4) 0 var(--sc-2); position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 1; }
+  @media (max-width: 860px) { .cat__photo { aspect-ratio: 2 / 1; } }
+  .cat__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .cat__photo figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 11px; line-height: 1; padding: 5px 7px; border-radius: 6px; background: hsl(140 12% 10% / .78); color: var(--chalk); }
+  .tk { border-bottom: 1px solid hsl(44 30% 92% / .12); }
+  .tk summary { list-style: none; display: flex; align-items: baseline; gap: 10px; min-height: 48px; padding: 13px 2px; cursor: pointer;
+    font: 600 clamp(.86rem, .8rem + .25vw, 1rem)/1.3 var(--sc-font-text); letter-spacing: .07em; text-transform: uppercase; }
+  .tk summary::-webkit-details-marker { display: none; }
+  .tk__name { min-width: 0; overflow-wrap: break-word; }
+  .tk__dots { flex: 1 1 12px; min-width: 12px; border-bottom: 2px dotted hsl(44 30% 92% / .35); transform: translateY(-4px); }
+  .tk__price { flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tk__chev { flex: none; align-self: center; width: 9px; height: 9px; border-right: 2px solid var(--chalk-soft); border-bottom: 2px solid var(--chalk-soft); transform: rotate(45deg) translateY(-3px); transition: transform 180ms var(--sc-ease-out); }
+  .tk[open] .tk__chev { transform: rotate(-135deg) translateY(-2px); }
+  @media (hover: hover) and (pointer: fine) { .tk summary:hover .tk__name { color: var(--sign); } }
+  .tk[open] summary .tk__name { color: var(--sign); }
+  .tk__body { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: var(--sc-4); padding: 2px 2px var(--sc-5); font-size: var(--sc-t-sm); line-height: 1.5; color: var(--chalk-soft); }
+  .tk__img { margin: 0; position: relative; width: 104px; height: 104px; border-radius: 10px; overflow: hidden; background: #2A322D; }
+  .tk__img img { width: 100%; height: 100%; object-fit: cover; }
+  .tk__img--ico { display: grid; place-items: center; color: var(--chalk); box-shadow: inset 0 0 0 1px hsl(44 30% 92% / .14); }
+  .tk__img--ico svg { width: 64px; height: 64px; }
+  .tk__desc { color: var(--chalk); }
+  .tk__lbl { margin-top: var(--sc-3); font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--sign); }
+  .tk__txt > :first-child { margin-top: 0; }
+  .tk__src { margin: 0 0 2px; font-style: italic; }
+  .tk__ings { list-style: none; margin: 4px 0 0; padding: 0; color: var(--chalk); }
+  .tk__ings li { display: inline; }
+  .tk__ings li + li::before { content: " · "; color: var(--chalk-soft); }
+  .tk__al { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk__al li { font-size: 12px; line-height: 1; padding: 6px 9px; border-radius: 999px; border: 1px solid hsl(44 86% 63% / .6); color: var(--sign); }
+  .tk__note { margin-top: 4px; font-size: 12px; color: var(--chalk-soft); }
+  .lboard__foot { grid-column: 1 / -1; margin-top: var(--sc-7); padding-top: var(--sc-4); border-top: 1px solid hsl(44 30% 92% / .16); font-size: var(--sc-t-xs); color: var(--chalk-soft); max-width: 80ch; }
+  @media (max-width: 860px) {
+    .lboard { grid-template-columns: minmax(0, 1fr); border-width: 8px; border-radius: 12px; margin: 0 calc(-.5 * var(--sc-gutter)); }
+    .lboard__col + .lboard__col { margin-top: var(--sc-7); }
+    .menu__head h2 { font-size: var(--sc-t-2xl); }
+    .menu__head p { font-size: var(--sc-t-base); }
+  }
+  @media (max-width: 420px) {
+    .tk__body { grid-template-columns: 76px minmax(0, 1fr); gap: var(--sc-3); }
+    .tk__img { width: 76px; height: 76px; }
+    .tk__img--ico svg { width: 48px; height: 48px; }
+  }
+
+  /* ================= 5 · GALLERY: three depths ================= */
+  .gallery { padding: var(--sc-section) var(--sc-gutter) calc(var(--sc-section) + 4rem); overflow: clip; }
+  .gallery__head { max-width: var(--sc-maxw); margin: 0 auto var(--sc-8); display: flex; justify-content: space-between; align-items: end; gap: var(--sc-6); flex-wrap: wrap; }
+  .gallery__head h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .gallery__head p { color: var(--sc-ink-soft); font-style: italic; font-family: var(--sc-font-display); font-size: var(--sc-t-lg); }
+  .cols { max-width: var(--sc-maxw); margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-5); align-items: start; }
+  .col { display: grid; gap: var(--sc-5); }
+  .col--mid { margin-top: clamp(3rem, 9vw, 8rem); }
+  .shot { margin: 0; }
+  .shot button { all: unset; display: block; width: 100%; cursor: zoom-in; border-radius: 22px; }
+  .shot__frame { border-radius: 22px; overflow: hidden; box-shadow: var(--sc-e2); aspect-ratio: 1; background: #d9cdb8; }
+  .shot__frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 500ms var(--sc-ease-out); }
+  @media (hover: hover) and (pointer: fine) { .shot button:hover img { transform: scale(1.04); } }
+  .shot figcaption { margin-top: var(--sc-3); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sc-3); }
+    .col { gap: var(--sc-3); }
+    .col--mid { margin-top: 3rem; }
+    .col--c { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+    .shot figcaption { font-size: var(--sc-t-xs); }
+  }
+  dialog.lb { border: 0; padding: 0; background: transparent; max-width: min(92vw, 70rem); max-height: 90svh; }
+  dialog.lb::backdrop { background: hsl(135 25% 8% / .82); }
+  .lb img { max-height: 80svh; width: auto; border-radius: 18px; margin: 0 auto; }
+  .lb p { color: #F3EFE3; text-align: center; margin-top: var(--sc-3); }
+  .lb button { position: absolute; top: 0; right: 0; background: #F3EFE3; color: var(--sc-ink); border: 0; border-radius: var(--sc-r-md); padding: .55rem .9rem; font-weight: 600; cursor: pointer; }
+
+  /* ================= 6 · ABOUT ================= */
+  .about { background: var(--paper); }
+  .about__in { max-width: var(--sc-maxw); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); min-height: 88svh; }
+  .about__copy { padding: var(--sc-section) var(--sc-gutter); align-self: center; }
+  .about h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .about__years { display: flex; align-items: baseline; gap: .6rem; margin: var(--sc-6) 0 var(--sc-5); }
+  .about__years b { font: 700 var(--sc-t-4xl)/1 var(--sc-font-display); color: var(--sc-accent); font-variant-numeric: tabular-nums; padding-bottom: .05em; }
+  .about__years span { font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 12ch; line-height: 1.25; }
+  .about p { color: var(--sc-ink-soft); max-width: 52ch; font-size: var(--sc-t-lg); }
+  .about__names { margin-top: var(--sc-5); font: italic 500 var(--sc-t-lg) var(--sc-font-display); color: var(--sc-ink) !important; }
+  .about figure { margin: 0; position: relative; }
+  .about figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  @media (max-width: 860px) { .about__in { grid-template-columns: 1fr; } .about figure { height: 62svh; order: -1; } .about h2 { font-size: var(--sc-t-2xl); } }
+
+  /* ================= 7 · CLOSE: order + visit, holds ================= */
+  .close { background: var(--sc-accent); color: #FFFFFF; --sc-ink: #FFFFFF; --sc-ink-soft: #E4EEE3; --sc-hairline: hsl(0 0% 100% / .22); }
+  .close :focus-visible { outline-color: #FFFFFF; }
+  .close__order { max-width: var(--sc-maxw); margin: 0 auto; padding: var(--sc-section) var(--sc-gutter) var(--sc-8); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--sc-8); align-items: center; }
+  .close__photo { border-radius: 26px; overflow: hidden; box-shadow: 0 6px 12px hsl(135 40% 8% / .3), 0 30px 60px -20px hsl(135 40% 8% / .55); aspect-ratio: 1 / 1.05; background: #0d0d0d; transform: rotate(-2.5deg); }
+  .close__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .close h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .close__order p { margin-top: var(--sc-5); font-size: var(--sc-t-lg); color: var(--sc-ink-soft); max-width: 40ch; }
+  .btn--light { background: #FFFFFF; color: #2E4A33; box-shadow: var(--sc-e2); margin-top: var(--sc-6); font-size: var(--sc-t-base); padding: 1em 1.5em; }
+  @media (hover: hover) and (pointer: fine) { .btn--light:hover { background: #F0F5EF; } }
+  .visit { max-width: var(--sc-maxw); margin: 0 auto; padding: var(--sc-7) var(--sc-gutter) var(--sc-8); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--sc-8); border-top: 1px solid var(--sc-hairline); }
+  .visit h2 { font-size: var(--sc-t-2xl); }
+  .visit dl { margin: var(--sc-5) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--sc-3) var(--sc-5); }
+  .visit dt { font-size: var(--sc-t-xs); letter-spacing: var(--sc-track-wide); text-transform: uppercase; color: var(--sc-ink-soft); padding-top: .25em; }
+  .visit dd { margin: 0; font-size: var(--sc-t-lg); overflow-wrap: anywhere; }
+  .visit dd a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .map { border-radius: 22px; overflow: hidden; box-shadow: var(--sc-e2); min-height: 22rem; background: #3f6446; }
+  .map iframe { display: block; width: 100%; height: 100%; min-height: 22rem; border: 0; }
+  .foot { border-top: 1px solid var(--sc-hairline); }
+  .foot__in { max-width: var(--sc-maxw); margin: 0 auto; padding: var(--sc-5) var(--sc-gutter) calc(var(--sc-5) + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: var(--sc-5); flex-wrap: wrap; font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+  .foot img { width: 40px; height: 40px; border-radius: 50%; }
+  .foot nav { display: flex; gap: var(--sc-5); margin-left: auto; }
+  .foot a { text-underline-offset: 3px; }
+  @media (max-width: 860px) {
+    .close__order, .visit { grid-template-columns: 1fr; gap: var(--sc-6); }
+    .close__photo { max-width: 22rem; }
+    .close h2 { font-size: var(--sc-t-2xl); }
+    .foot nav { margin-left: 0; }
+  }
+
+  /* ---------- concept build: permanent label, inert ordering ---------- */
+  :root { --hdr: 104px; }
+  @media (max-width: 760px) { :root { --hdr: 128px; } .concept { height: 28px; } .bar .bar__in { height: 60px; } .index { top: 88px !important; height: 40px !important; } .bar { height: var(--hdr); } }
+  .concept { margin: 0; height: 32px; display: flex; align-items: center; justify-content: center; gap: .3em; padding: 0 var(--sc-gutter);
+    background: #2E3D30; color: #F3EFE3; font-size: var(--sc-t-xs); white-space: nowrap; overflow: hidden; }
+  .concept b { font-weight: 600; }
+  .concept__short { display: none; }
+  @media (max-width: 860px) { .concept__long { display: none; } .concept__short { display: inline; } }
+  .foot__btn { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .map { display: grid; place-items: center; background: #3F6446; }
+  @media (max-width: 860px) { .map, .map__card { min-height: 0; } .map { min-height: 13rem; } .visit dd { font-size: var(--sc-t-base); } }
+  .map__card { text-align: center; padding: var(--sc-6); }
+  .map__card p { font-size: var(--sc-t-lg); line-height: 1.4; }
+  .map__card a { display: inline-block; margin-top: var(--sc-4); font-weight: 600; text-underline-offset: 3px; }
+  .map__pin { width: 26px; height: 26px; margin: 0 auto var(--sc-4) !important; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #FFFFFF; box-shadow: var(--sc-e2); }
+  .toast { position: fixed; left: 50%; bottom: 24px; z-index: 90; translate: -50% 0; width: max-content; max-width: min(92vw, 30rem); padding: .9rem 1.2rem; border-radius: var(--sc-r-md);
+    background: #2E3D30; color: #F3EFE3; box-shadow: var(--sc-e3); font-size: var(--sc-t-sm); text-align: center;
+    opacity: 0; transform: translateY(8px); transition: opacity 200ms var(--sc-ease-out), transform 200ms var(--sc-ease-out); pointer-events: none; }
+  .toast.on { opacity: 1; transform: none; }
+  /* ================= hours (hero line + visit block) ================= */
+  .hero__hours { margin-top: var(--sc-5); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); display: flex; align-items: center; gap: .55em; flex-wrap: wrap; }
+  .hero__hours .nw { white-space: nowrap; }
+  .hero__hours b { font-weight: 600; color: var(--sc-ink); }
+  .status { display: inline-flex; align-items: center; gap: .45em; font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: .02em; padding: .3em .7em; border-radius: 999px; background: color-mix(in oklab, var(--sc-accent) 14%, transparent); color: var(--sc-ink); }
+  .status::before { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor; opacity: .55; }
+  .status[data-open="true"]::before { background: #3FA35A; opacity: 1; }
+  .status:empty { display: none; }
+  .hours { margin-top: var(--sc-7); }
+  .hours__head { display: flex; align-items: center; gap: var(--sc-3); flex-wrap: wrap; }
+  .hours h3 { font-size: var(--sc-t-xl); }
+  .close .status { background: hsl(0 0% 100% / .16); color: #FFFFFF; }
+  .hours table { margin-top: var(--sc-4); border-collapse: collapse; width: 100%; max-width: 24rem; font-variant-numeric: tabular-nums; }
+  .hours th, .hours td { text-align: left; padding: .5em .75em; border-bottom: 1px solid var(--sc-hairline); font-weight: 400; }
+  .hours th { color: var(--sc-ink-soft); }
+  .hours td { text-align: right; }
+  .hours tr[data-today] th, .hours tr[data-today] td { color: #FFFFFF; font-weight: 600; background: hsl(0 0% 100% / .1); }
+  .hours tr[data-today] th::after { content: " · today"; font-weight: 400; color: var(--sc-ink-soft); }
+  .hours__src { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+
+  /* ================= visit: storefront photo + map card ================= */
+  .map { position: relative; display: block; margin: 0; min-height: 26rem; background: #2c3a30; }
+  .map > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .map .map__card { position: absolute; left: var(--sc-4); right: var(--sc-4); bottom: var(--sc-4); display: flex; align-items: center; justify-content: space-between; gap: var(--sc-4); flex-wrap: wrap; text-align: left; padding: var(--sc-4) var(--sc-5); border-radius: 16px; background: hsl(135 30% 12% / .78); backdrop-filter: blur(6px); }
+  .map .map__card p { font-size: var(--sc-t-base); }
+  .map .map__card a { margin-top: 0; }
+  .map__cap { position: absolute; top: var(--sc-4); left: var(--sc-4); font-size: var(--sc-t-xs); padding: .3em .7em; border-radius: 999px; background: hsl(135 30% 12% / .7); color: #FFFFFF; }
+  @media (max-width: 860px) { .map { min-height: 0; aspect-ratio: 4 / 5; } }
+
+  /* ================= reviews ================= */
+  .reviews { padding: var(--sc-section) var(--sc-gutter); background: var(--sc-canvas); }
+  .reviews__in { max-width: var(--sc-maxw); margin: 0 auto; }
+  .reviews__head { display: flex; justify-content: space-between; align-items: end; gap: var(--sc-6); flex-wrap: wrap; }
+  .reviews h2 { font-size: var(--sc-t-3xl); letter-spacing: var(--sc-track-tight); }
+  .score { display: flex; align-items: center; gap: var(--sc-4); }
+  .score b { font: 700 var(--sc-t-4xl)/1 var(--sc-font-display); color: var(--sc-accent); }
+  .score p { font-size: var(--sc-t-sm); color: var(--sc-ink-soft); line-height: 1.35; }
+  .stars { color: #C98A2B; letter-spacing: .12em; font-size: 1.05rem; line-height: 1; }
+  .stars i { font-style: normal; color: color-mix(in oklab, var(--sc-ink) 18%, transparent); }
+  .rv { margin-top: var(--sc-7); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sc-5); align-items: start; }
+  .rv__card { margin: 0; background: var(--sc-surface); border-radius: 18px; padding: var(--sc-6); box-shadow: var(--sc-e1); border: 1px solid var(--sc-hairline); }
+  .rv__card blockquote { margin: var(--sc-4) 0 0; font-size: var(--sc-t-base); line-height: 1.6; color: var(--sc-ink); }
+  .rv__card figcaption { margin-top: var(--sc-5); padding-top: var(--sc-4); border-top: 1px solid var(--sc-hairline); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+  .rv__card figcaption b { display: block; color: var(--sc-ink); font-weight: 600; }
+  .rv__reply { margin-top: var(--sc-3); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); padding-left: var(--sc-3); border-left: 2px solid var(--sc-hairline); }
+  .reviews__foot { margin-top: var(--sc-6); font-size: var(--sc-t-sm); color: var(--sc-ink-soft); }
+  .reviews__foot a { color: var(--sc-ink); text-underline-offset: 3px; }
+  @media (max-width: 980px) { .rv { grid-template-columns: 1fr; max-width: 40rem; } }
+  @media (max-width: 860px) { .reviews h2 { font-size: var(--sc-t-2xl); } .score b { font-size: var(--sc-t-3xl); } .rv__card { padding: var(--sc-5); } }
+</style>
+</head>
+<body>
+
+<a class="btn btn--primary" href="#menu" style="position:absolute;left:-999px;top:0" onfocus="this.style.left='12px'" onblur="this.style.left='-999px'">Skip to the menu</a>
+
+<header class="bar">
+  <p class="concept"><b>Concept redesign</b><span class="concept__long"> · not the official Herb n' Spice website. A design study built from public content on herbsnspicehornell.com.</span><span class="concept__short"> · not the official website</span></p>
+  <div class="bar__in">
+    <a class="mark" href="#top" aria-label="Herb n' Spice Sandwich Co., back to top">
+      <img src="assets/logo.jpg" width="46" height="46" alt="">
+      <span>Herb n' Spice</span>
+    </a>
+    <nav class="index" aria-label="Menu index">
+      <a href="#menu">Menu</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#visit">Visit</a>
+    </nav>
+    <button type="button" class="btn btn--primary" data-concept-order>Order Online</button>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1 · APPETITE: a still, layered composition -->
+  <section id="top">
+    <div class="hero">
+      <div class="hero__copy">
+        <p class="hero__kicker">Herb n' Spice Sandwich Co. · 120 Main St, Hornell</p>
+        <h1>Fresh Sandwiches, Bold Flavor, <em>Every Day</em></h1>
+        <p class="hero__sub">Fresh bread, pastries, soups and sandwiches, for breakfast and lunch.</p>
+        <div class="hero__ctas">
+          <button type="button" class="btn btn--primary" data-concept-order>Order Online</button>
+          <a class="btn btn--ghost" href="#menu">See Menu</a>
+        </div>
+        <p class="hero__hours"><span class="status" data-status></span><span><b>Tue–Fri</b> 8 AM–3 PM · <b>Sat</b> 10 AM–3 PM · <span class="nw">Closed Sun &amp; Mon</span></span></p>
+      </div>
+
+      <div class="scene" aria-hidden="true">
+        <div class="plane plane--back">
+          <svg viewBox="0 0 600 700" preserveAspectRatio="none"><path class="swoosh" d="M120 640 C 160 520, 260 330, 520 80 C 560 50, 580 120, 520 190 C 400 330, 250 470, 210 560 C 190 620, 260 610, 330 540"/></svg>
+        </div>
+        <div class="plane plane--card">
+          <div class="card">
+            <img src="assets/hero.jpg" width="900" height="900" alt="">
+          </div>
+        </div>
+        <div class="plane plane--herbs"><svg class="sprig-a" viewBox="0 0 140 320" aria-hidden="true"><path d="M70 315 C 66 230, 76 150, 68 14" fill="none" stroke="#4A6A3B" stroke-width="3.2" stroke-linecap="round"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.1 296.0) rotate(-150.1) scale(1.01)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.1 296.0) rotate(-32.5) scale(1.01)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.0 285.3) rotate(-147.8) scale(0.99)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(62.0 285.3) rotate(-43.3) scale(0.99)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(62.1 274.7) rotate(-146.3) scale(0.97)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.1 274.7) rotate(-29.9) scale(0.97)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.4 260.8) rotate(-142.1) scale(0.94)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(62.4 260.8) rotate(-30.1) scale(0.94)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.8 250.6) rotate(-154.4) scale(0.92)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.8 250.6) rotate(-31.4) scale(0.92)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(63.5 239.3) rotate(-142.5) scale(0.90)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(63.5 239.3) rotate(-34.4) scale(0.90)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(64.4 227.3) rotate(-139.7) scale(0.88)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(64.4 227.3) rotate(-31.4) scale(0.88)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(65.6 213.3) rotate(-129.4) scale(0.85)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(65.6 213.3) rotate(-30.9) scale(0.85)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(66.8 200.3) rotate(-142.1) scale(0.82)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(66.8 200.3) rotate(-49.6) scale(0.82)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(68.0 188.7) rotate(-131.9) scale(0.80)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(68.0 188.7) rotate(-50.5) scale(0.80)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(69.3 175.3) rotate(-154.7) scale(0.77)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(69.3 175.3) rotate(-27.3) scale(0.77)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(70.4 163.4) rotate(-126.5) scale(0.75)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(70.4 163.4) rotate(-42.3) scale(0.75)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(71.6 150.3) rotate(-145.5) scale(0.72)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(71.6 150.3) rotate(-46.2) scale(0.72)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(72.6 136.4) rotate(-130.9) scale(0.69)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(72.6 136.4) rotate(-52.1) scale(0.69)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(73.2 126.4) rotate(-138.5) scale(0.67)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.2 126.4) rotate(-51.5) scale(0.67)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.7 114.6) rotate(-145.4) scale(0.65)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(73.7 114.6) rotate(-45.6) scale(0.65)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.9 104.1) rotate(-138.2) scale(0.63)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(73.9 104.1) rotate(-58.0) scale(0.63)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(74.0 90.1) rotate(-148.5) scale(0.60)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(74.0 90.1) rotate(-47.9) scale(0.60)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(73.8 80.0) rotate(-144.3) scale(0.58)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(73.8 80.0) rotate(-52.4) scale(0.58)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(73.4 66.6) rotate(-136.7) scale(0.56)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.4 66.6) rotate(-58.0) scale(0.56)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(72.9 56.6) rotate(-136.5) scale(0.54)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(72.9 56.6) rotate(-57.6) scale(0.54)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(72.0 43.3) rotate(-142.1) scale(0.51)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(72.0 43.3) rotate(-56.9) scale(0.51)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(71.1 32.0) rotate(-138.8) scale(0.49)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(71.1 32.0) rotate(-42.5) scale(0.49)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(69.9 19.1) rotate(-118.0) scale(0.46)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(69.9 19.1) rotate(-44.4) scale(0.46)"/></svg><svg class="sprig-b" viewBox="0 0 140 320" aria-hidden="true"><path d="M70 315 C 66 230, 76 150, 68 14" fill="none" stroke="#4A6A3B" stroke-width="3.2" stroke-linecap="round"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(62.1 296.0) rotate(-147.5) scale(1.01)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(62.1 296.0) rotate(-28.4) scale(1.01)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.0 285.7) rotate(-136.1) scale(0.99)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(62.0 285.7) rotate(-34.3) scale(0.99)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.0 275.2) rotate(-149.0) scale(0.97)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(62.0 275.2) rotate(-24.1) scale(0.97)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.4 261.2) rotate(-151.3) scale(0.94)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.4 261.2) rotate(-24.1) scale(0.94)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(62.9 249.5) rotate(-154.9) scale(0.92)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(62.9 249.5) rotate(-26.3) scale(0.92)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(63.6 237.3) rotate(-147.1) scale(0.90)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(63.6 237.3) rotate(-34.8) scale(0.90)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(64.7 224.0) rotate(-131.2) scale(0.87)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(64.7 224.0) rotate(-35.6) scale(0.87)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(65.8 211.0) rotate(-140.7) scale(0.84)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(65.8 211.0) rotate(-39.7) scale(0.84)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(67.0 198.1) rotate(-131.4) scale(0.82)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(67.0 198.1) rotate(-44.3) scale(0.82)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(68.4 184.8) rotate(-139.9) scale(0.79)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(68.4 184.8) rotate(-41.0) scale(0.79)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(69.5 173.0) rotate(-128.4) scale(0.77)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(69.5 173.0) rotate(-44.4) scale(0.77)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(70.7 160.3) rotate(-153.3) scale(0.74)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(70.7 160.3) rotate(-43.1) scale(0.74)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(71.9 146.7) rotate(-149.0) scale(0.72)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(71.9 146.7) rotate(-47.0) scale(0.72)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(72.8 132.8) rotate(-127.6) scale(0.69)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(72.8 132.8) rotate(-34.8) scale(0.69)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(73.4 122.3) rotate(-124.9) scale(0.67)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(73.4 122.3) rotate(-30.2) scale(0.67)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(73.7 111.7) rotate(-130.5) scale(0.65)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(73.7 111.7) rotate(-51.0) scale(0.65)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(74.0 98.8) rotate(-142.5) scale(0.62)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(74.0 98.8) rotate(-54.8) scale(0.62)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(73.9 85.8) rotate(-125.2) scale(0.59)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.9 85.8) rotate(-35.0) scale(0.59)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.7 75.0) rotate(-123.8) scale(0.57)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#4F7F4F" transform="translate(73.7 75.0) rotate(-33.5) scale(0.57)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(73.1 61.5) rotate(-125.8) scale(0.54)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(73.1 61.5) rotate(-38.6) scale(0.54)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(72.5 50.2) rotate(-127.2) scale(0.52)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(72.5 50.2) rotate(-36.6) scale(0.52)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#5D8F59" transform="translate(71.6 39.1) rotate(-120.9) scale(0.50)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(71.6 39.1) rotate(-50.9) scale(0.50)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#36583B" transform="translate(70.6 27.3) rotate(-134.3) scale(0.48)"/><path d="M0 0 C 9 -5, 31 -5, 42 0 C 31 5, 9 5, 0 0Z" fill="#3E6A45" transform="translate(70.6 27.3) rotate(-41.1) scale(0.48)"/></svg><svg class="basil" viewBox="0 0 220 200" aria-hidden="true"><g transform="translate(40 150) rotate(-38)"><path d="M0 0 C 24 -44, 96 -52, 130 0 C 96 48, 24 42, 0 0Z" fill="#4C8A3E"/><path d="M4 0 C 50 -4, 90 -2, 126 0" stroke="#8BC074" stroke-width="2.4" fill="none"/></g><g transform="translate(70 170) rotate(-82)"><path d="M0 0 C 20 -36, 80 -42, 108 0 C 80 40, 20 34, 0 0Z" fill="#3F7A36"/><path d="M4 0 C 40 -3, 76 -2, 104 0" stroke="#7FB46B" stroke-width="2.2" fill="none"/></g><g transform="translate(82 168) rotate(8)"><path d="M0 0 C 18 -30, 70 -34, 94 0 C 70 32, 18 28, 0 0Z" fill="#5A9A49"/><path d="M4 0 C 36 -2, 66 -1, 90 0" stroke="#9BCB84" stroke-width="2" fill="none"/></g></svg></div>
+        <div class="plane plane--seeds"><svg class="seeds" viewBox="0 0 600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse cx="470" cy="40" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(20 470 40)"/><ellipse cx="520" cy="300" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(140 520 300)"/><ellipse cx="560" cy="440" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(60 560 440)"/><ellipse cx="470" cy="610" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(100 470 610)"/><ellipse cx="120" cy="640" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(30 120 640)"/><ellipse cx="300" cy="670" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(160 300 670)"/><ellipse cx="40" cy="560" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(80 40 560)"/><ellipse cx="540" cy="640" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(10 540 640)"/><ellipse cx="250" cy="40" rx="5.5" ry="2.8" fill="#EFDDB4" transform="rotate(120 250 40)"/></svg></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · CALM: one wipe, one paragraph -->
+  <section class="taste" data-sc-act="flow" aria-labelledby="taste-h">
+    <div class="taste__in">
+      <div class="sc-stack" data-sc-in data-sc-stagger="70">
+        <h2 id="taste-h">Taste the Difference <em>Fresh</em> Makes</h2>
+        <p>From hearty breakfast builds to vibrant veggie-packed lunches and savory signature creations like Sweet Heat Beef or Cuban-style layers of flavor there is something here for every craving. Come hungry and leave happy.</p>
+      </div>
+      <figure data-sc-reveal="up" data-sc-reveal-at="0.12 0.46">
+        <img src="assets/coffee.jpg" width="1600" height="1100" alt="Coffee, macarons and fresh green sprigs on a wooden board">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · THE MENU: a deli letter board, every item opens -->
+  <section id="menu" class="menu" aria-labelledby="menu-h">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-hoagie" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30c0-8 10-13 24-13s24 5 24 13z"/><path d="M7 34c4 3 7-1 10 1s6 3 9 0 6 2 9 0 6 2 9 0 6 2 9 0 5 1 4-1"/><path d="M8 39h48"/><path d="M9 43c0 3 9 5 23 5s23-2 23-5z"/><path d="M22 23l2-1M31 21l2 0M40 23l2 1"/></g></symbol>
+<symbol id="i-tri" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 50L32 12l22 38z"/><path d="M16 46L32 19l16 27z"/><path d="M22 41h20"/></g></symbol>
+<symbol id="i-eggsand" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 28c2-9 11-14 22-14s20 5 22 14z"/><path d="M8 33c6-3 42-3 48 0-3 4-45 4-48 0z"/><path d="M11 40h42c0 6-9 10-21 10s-21-4-21-10z"/><circle cx="32" cy="33" r="3.4"/></g></symbol>
+<symbol id="i-plate" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="32" cy="32" r="22"/><circle cx="32" cy="32" r="16"/><circle cx="26" cy="28" r="5"/><circle cx="26" cy="28" r="1.6"/><path d="M33 38c3-2 5 1 8-1s5 0 6-2"/><path d="M33 42c3-2 5 1 8-1"/></g></symbol>
+<symbol id="i-pancakes" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><ellipse cx="32" cy="24" rx="20" ry="6"/><path d="M12 24v6c0 3 9 6 20 6s20-3 20-6v-6"/><path d="M12 30v6c0 3 9 6 20 6s20-3 20-6v-6"/><path d="M12 36v6c0 3 9 6 20 6s20-3 20-6v-6"/><rect x="28" y="20" width="8" height="5" rx="1"/></g></symbol>
+<symbol id="i-toast" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M10 40V24c0-6 4-9 10-9s10 3 10 9v16z" transform="rotate(-10 20 30)"/><path d="M34 46V28c0-6 4-9 10-9s10 3 10 9v18z" transform="rotate(8 44 34)"/><path d="M38 34l8 4M38 40l6 3"/></g></symbol>
+<symbol id="i-bacon" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 22c6-6 10 4 16-2s10 4 16-2 10 4 16-2v8c-6 6-10-4-16 2s-10-4-16 2-10-4-16 2z"/><path d="M8 40c6-6 10 4 16-2s10 4 16-2 10 4 16-2v8c-6 6-10-4-16 2s-10-4-16 2-10-4-16 2z"/></g></symbol>
+<symbol id="i-patty" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="12" y="18" width="40" height="28" rx="12"/><path d="M20 26l6 6M28 24l8 8M38 26l6 6M22 36l4 4M34 36l4 4"/></g></symbol>
+<symbol id="i-bowl" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 30h48c0 12-10 20-24 20S8 42 8 30z"/><path d="M24 50h16"/><path d="M18 29c0-6 5-9 9-7 1-5 8-6 10-1 4-2 9 1 9 8"/></g></symbol>
+</defs></svg>
+    <div class="menu__head">
+      <div>
+        <h2 id="menu-h">Menu</h2>
+        <p>Tap any item for its picture, ingredients and likely allergens.</p>
+      </div>
+      <button type="button" class="btn btn--ghost" data-open-all aria-pressed="false">Open all</button>
+    </div>
+    <div class="lboard">
+      <div class="lboard__col"><div class="cat__group"><h3 class="cat" id="m-sandwiches">Sandwiches</h3><figure class="cat__photo"><img src="assets/g6.jpg" alt="One of the shop's sandwiches with lettuce and tomato, kettle chips on the side" width="600" height="300" loading="lazy"><figcaption>Shop photo</figcaption></figure><details class="tk"><summary><span class="tk__name">BBLT</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Thick Sliced Bacon</li><li>Bacon Jam</li><li>Lettuce</li><li>Tomatoes</li><li>Herb n&#x27; Spice Aioli</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Caprese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Fresh Mozzarella</li><li>Tomatoes</li><li>Pesto</li><li>Lettuce</li><li>Drizzle of Balsamic Reduction</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Tree nuts (pine nuts in pesto)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Turkey Club</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Turkey</li><li>Garlic &amp; Herb Cheese Spread</li><li>Bacon</li><li>Lettuce</li><li>Tomatoes</li><li>Herb n&#x27; Spice Aioli</li><li>Red Wine Vinegar</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Cuban</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>MOJO Roasted Pork Loin</li><li>Ham</li><li>Swiss Cheese</li><li>Dill Pickles</li><li>Sweet &amp; Tangy Mustard</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Mustard</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Garden Veggie</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Tomatoes</li><li>Cucumbers</li><li>Lettuce</li><li>Bell Peppers</li><li>Pickled Red Onions</li><li>Roasted Red Pepper Hummus Spread</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li><li>Sesame (tahini in hummus)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Italian Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Pepperoni</li><li>Salami</li><li>Ham</li><li>Provolone Cheese</li><li>Diced Jalapeños</li><li>House-Made Hoagie Spread</li><li>Herb n&#x27; Spice Aioli</li><li>Garlic Oil</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Pesto Turkey</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Turkey</li><li>Fresh Mozzarella</li><li>Tomato</li><li>Lettuce</li><li>Pesto</li><li>Garlic Oil</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Tree nuts (pine nuts in pesto)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Roasted Chicken</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$11.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/rchicken.jpg" alt="A roasted chicken sandwich cut in half, with lettuce and tomato, kettle chips beside it" width="250" height="250" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">Roasted chicken, sharp white cheddar, lettuce, tomato and the house honey Dijon vinaigrette on a fresh-baked hoagie roll.</p><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roasted Chicken Thigh</li><li>Sharp White Cheddar</li><li>Lettuce</li><li>Tomato</li><li>Honey Mustard Dijon Vinaigrette</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Mustard</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Sweet Kick Philly</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roast Beef</li><li>Provolone Cheese</li><li>Sautéed Red Onion</li><li>Roasted Red Peppers</li><li>Sweet Heat Jalapeño Aioli</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Tangy Beef &amp; Slaw</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$12.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Freshly baked bread</li><li>Roast Beef</li><li>Sharp White Cheddar</li><li>Sweet Heat Slaw</li><li>Diced Jalapeños</li><li>Sweet &amp; Tangy Mustard</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li><li>Mustard</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-kids">Kids Menu</h3><details class="tk"><summary><span class="tk__name">Kids Grilled Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A grilled cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids Ham &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A ham and cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Ham</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids PB &amp; Jelly</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A peanut butter and jelly sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Peanut butter</li><li>Jelly</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Peanut</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Kids Turkey &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-tri"/></svg></div><div class="tk__txt"><p class="tk__desc">A turkey and cheese sandwich from the kids menu.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Turkey</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li></ul></div></div></details></div></div>
+      <div class="lboard__col"><div class="cat__group"><h3 class="cat" id="m-breakfast">Breakfast</h3><details class="tk"><summary><span class="tk__name">Bacon Jam Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$9.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-hoagie"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>Bacon jam</li><li>white cheddar</li><li>hashbrown &amp; egg</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Bacon Egg &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of bacon, egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Bacon</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Breakfast Plate</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$10.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-plate"/></svg></div><div class="tk__txt"><p class="tk__lbl">On it</p><ul class="tk__ings"><li>2 Eggs</li><li>Bacon or Sausage</li><li>Hash Brown Patty</li><li>&amp; Toast</li></ul><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Buttermilk Pancake Stack</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$8.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-pancakes"/></svg></div><div class="tk__txt"><p class="tk__desc">A stack of buttermilk pancakes.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Buttermilk pancakes</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Egg &amp; Cheese Sandwich</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$5.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">French Toast Stack</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$8.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-toast"/></svg></div><div class="tk__txt"><p class="tk__desc">A stack of French toast.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>French toast</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Sausage Egg &amp; Cheese</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$7.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-eggsand"/></svg></div><div class="tk__txt"><p class="tk__desc">A breakfast sandwich of sausage, egg and cheese.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bread</li><li>Sausage</li><li>Egg</li><li>Cheese</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-breakfast-sides">Breakfast Sides</h3><details class="tk"><summary><span class="tk__name">2 French Toast</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-toast"/></svg></div><div class="tk__txt"><p class="tk__desc">Two slices of French toast, as a side.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>French toast</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Bacon</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$4.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bacon"/></svg></div><div class="tk__txt"><p class="tk__desc">A side of bacon.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Bacon</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">None of the major allergens are in the listed ingredients.</p></div></div></details><details class="tk"><summary><span class="tk__name">English Muffin</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/breads.jpg" alt="Fresh-baked English muffins on a cooling rack" width="250" height="250" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">Made in house from scratch, like their breads and hoagie rolls.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>English muffin</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li></ul></div></div></details><details class="tk"><summary><span class="tk__name">Hashbrown Patty</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-patty"/></svg></div><div class="tk__txt"><p class="tk__desc">A hash brown patty, as a side.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Hash brown patty</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">None of the major allergens are in the listed ingredients.</p></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-sides">Sides, Soup &amp; Salad</h3><details class="tk"><summary><span class="tk__name">All U Can Eat Salad Bar</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$14.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">As many trips to the salad bar as you like.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Single Trip Salad Bar</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$9.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">One trip to the salad bar.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Soup of the day</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$6.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/g5.jpg" alt="A bowl of soup topped with green onion" width="300" height="300" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">The soup changes day to day, so ask what&#x27;s on.</p><p class="tk__lbl">Likely allergens</p><p class="tk__note">Changes daily. Ask the staff what is in it today.</p></div></div></details><details class="tk"><summary><span class="tk__name">Kick Slaw</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><div class="tk__img tk__img--ico"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-bowl"/></svg></div><div class="tk__txt"><p class="tk__desc">A side of the house Kick Slaw.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Slaw</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Egg</li></ul></div></div></details></div><div class="cat__group"><h3 class="cat" id="m-sweets">Sweet Treats</h3><details class="tk"><summary><span class="tk__name">Blueberry Muffin</span><span class="tk__dots" aria-hidden="true"></span><span class="tk__price">$3.00</span><span class="tk__chev" aria-hidden="true"></span></summary><div class="tk__body"><figure class="tk__img"><img src="assets/g3.jpg" alt="Blueberry muffins on a wire rack" width="300" height="300" loading="lazy"></figure><div class="tk__txt"><p class="tk__note tk__src">Shop photo</p><p class="tk__desc">A blueberry muffin.</p><p class="tk__lbl">Ingredients</p><ul class="tk__ings"><li>Blueberry muffin</li></ul><p class="tk__note">From the item name. The menu lists no more detail.</p><p class="tk__lbl">Likely allergens</p><ul class="tk__al"><li>Wheat (gluten)</li><li>Milk</li><li>Egg</li></ul></div></div></details></div></div>
+      <p class="lboard__foot">Allergens here are worked out from the menu's ingredient lists and are not confirmed by the shop. Kitchens share equipment, so if you have a food allergy, please ask the staff before ordering.</p>
+    </div>
+  </section>
+
+  <!-- 5 · WARMTH: their own photos at three depths -->
+  <section id="gallery" class="gallery" data-sc-act="flow" aria-labelledby="gal-h">
+    <div class="gallery__head" data-sc-in>
+      <h2 id="gal-h">Our Gallery</h2>
+      <p>fresh bread · pastries · soups · sandwiches</p>
+    </div>
+    <div class="cols">
+      <div class="col" data-sc-parallax="-0.9">
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Hoagie rolls"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g1.jpg" width="900" height="900" alt="Golden hoagie rolls, fresh from the oven" loading="lazy"></div></button><figcaption>Hoagie rolls</figcaption></figure>
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Glazed pastries"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g4.jpg" width="900" height="900" alt="Glazed pastries on a cooling rack" loading="lazy"></div></button><figcaption>Glazed pastries</figcaption></figure>
+      </div>
+      <div class="col col--mid" data-sc-parallax="0.7">
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Fresh-baked bread"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g2.jpg" width="900" height="900" alt="A crusty roll dusted with flour" loading="lazy"></div></button><figcaption>Fresh-baked bread</figcaption></figure>
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Soup of the day"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g5.jpg" width="900" height="900" alt="A bowl of soup topped with green onion" loading="lazy"></div></button><figcaption>Soup of the day</figcaption></figure>
+      </div>
+      <div class="col col--c" data-sc-parallax="-0.3">
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Blueberry muffins"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g3.jpg" width="900" height="900" alt="Blueberry muffins on a wire rack" loading="lazy"></div></button><figcaption>Blueberry muffins</figcaption></figure>
+        <figure class="shot" data-sc-in><button type="button" aria-label="Enlarge photo: Sandwich &amp; chips"><div class="shot__frame" data-sc-tilt="5"><img src="assets/g6.jpg" width="900" height="900" alt="A sandwich with lettuce and tomato beside kettle chips on a board" loading="lazy"></div></button><figcaption>Sandwich &amp; chips</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 · TRUST -->
+  <section id="about" class="about" data-sc-act="flow" aria-labelledby="about-h">
+    <div class="about__in">
+      <div class="about__copy sc-stack" data-sc-in data-sc-stagger="70">
+        <h2 id="about-h">About Us</h2>
+        <div class="about__years"><b data-sc-count="0 20" data-sc-count-at="0.18 0.42">20</b><span>years serving Hornell, and counting</span></div>
+        <p>For over 20 years, Ryan &amp; Krissy Bale have proudly served the Hornell community with warm hospitality and great food. At Herb n' Spice Sandwich Co., they bring that same dedication to freshly baked bread, quality ingredients, and thoughtfully crafted artisan sandwiches. Whether you are stopping in for breakfast or lunch, you will find comforting favorites like Caprese sandwiches, pesto turkey melts-inspired flavors without sacrificing freshness.</p>
+        <p class="about__names">Ryan &amp; Krissy Bale</p>
+      </div>
+      <figure data-sc-reveal="left" data-sc-reveal-at="0.1 0.44">
+        <img src="assets/about.jpg" width="1400" height="1600" alt="A tall sandwich on a sesame roll with salami, cheese, tomato and lettuce" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6b · PROOF: what people say -->
+  <section id="reviews" class="reviews" data-sc-act="flow" aria-labelledby="rv-h">
+    <div class="reviews__in">
+      <div class="reviews__head" data-sc-in>
+        <h2 id="rv-h">What people are saying</h2>
+        <div class="score"><b>4.7</b><div><span class="stars" role="img" aria-label="4.7 out of 5 stars">★★★★★</span><p>Average of 3 reviews<br>on Google</p></div></div>
+      </div>
+      <div class="rv" data-sc-stagger="80">
+        <figure class="rv__card" data-sc-in><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★<i></i></span><blockquote><p>The vibe was great like a bookstore/coffee house in NYC, music was great…and the food was amazing, salad bar was great with all homemade dressings, we ordered Cuban and the tangy mustard beef w/ slaw sandwich, kicked you in the face with flavor soooo good and soup loaded potato. Congrats, Ryan and Krissy you have created another amazing food place in small town of Hornell, that will be on our top recommendation for us to give people</p></blockquote><figcaption><b>Kristen P.</b>Google review · a week ago</figcaption></figure>
+        <figure class="rv__card" data-sc-in><span class="stars" role="img" aria-label="5 out of 5 stars">★★★★★<i></i></span><blockquote><p>The food was delicious and the staff was very kind. great prices too! would definitely recommend if you like a good and filling sandwich!</p></blockquote><figcaption><b>Debbra V.</b>Google review</figcaption><p class="rv__reply"><b>Reply from the owner:</b> Thank you!</p></figure>
+        <figure class="rv__card" data-sc-in><span class="stars" role="img" aria-label="4 out of 5 stars">★★★★<i>★</i></span><blockquote><p>Awesome spot food was great service was great, rated 4 stars because the store bought hot dog buns did not hold up well at all and def took away from the experience, hoping once I try it with their fresh made bread it will increase to the 5 stars!</p></blockquote><figcaption><b>Ronnie L.</b>Google review</figcaption></figure>
+      </div>
+      <p class="reviews__foot">Reviews quoted word for word from the shop's Google listing, shown with first name and last initial. <a href="https://www.google.com/maps/search/?api=1&amp;query=Herb+n+Spice+Sandwich+Co+120+Main+St+Hornell+NY">See all reviews on Google</a></p>
+    </div>
+  </section>
+
+  <!-- 7 · RESOLVE: order, visit, and it holds -->
+  <section id="visit" class="close" aria-labelledby="order-h">
+    <div class="close__order">
+      <div class="close__photo" data-sc-in>
+        <img src="assets/order.jpg" width="1200" height="1260" alt="A sandwich deconstructed in mid-air: bread, cheese, greens, ham and bread" loading="lazy">
+      </div>
+      <div class="sc-stack" data-sc-in data-sc-stagger="70">
+        <h2 id="order-h">Order Your Favorites Now</h2>
+        <p>Skip the wait and enjoy your favorite sandwiches fast. Order online for breakfast classics, fresh salads, kid-friendly options, and bold specialty sandwiches prepared with care and ready when you are.</p>
+        <div><button type="button" class="btn btn--light" data-concept-order>Order Online</button></div>
+      </div>
+    </div>
+    <div class="visit">
+      <div data-sc-in>
+        <h2>Visit Us</h2>
+        <dl>
+          <dt>Where</dt><dd>120 Main St, Hornell, NY 14843</dd>
+          <dt>Call</dt><dd>(607) 661-4051</dd>
+          <dt>Email</dt><dd>sandwichmail120@gmail.com</dd>
+          <dt>Follow</dt><dd><a href="https://www.facebook.com/people/Herb-n-Spice-Sandwich-Co/61592010267076/" target="_blank" rel="noopener">Facebook<span class="sr"> (opens in a new tab)</span></a></dd>
+        </dl>
+        <div class="hours">
+          <div class="hours__head"><h3 id="hours-h">Hours</h3><span class="status" data-status></span></div>
+          <table aria-labelledby="hours-h">
+            <tbody>
+              <tr data-day="2"><th scope="row">Tuesday</th><td>8 AM – 3 PM</td></tr>
+              <tr data-day="3"><th scope="row">Wednesday</th><td>8 AM – 3 PM</td></tr>
+              <tr data-day="4"><th scope="row">Thursday</th><td>8 AM – 3 PM</td></tr>
+              <tr data-day="5"><th scope="row">Friday</th><td>8 AM – 3 PM</td></tr>
+              <tr data-day="6"><th scope="row">Saturday</th><td>10 AM – 3 PM</td></tr>
+              <tr data-day="0"><th scope="row">Sunday</th><td>Closed</td></tr>
+              <tr data-day="1"><th scope="row">Monday</th><td>Closed</td></tr>
+            </tbody>
+          </table>
+          <p class="hours__src">From the shop's Google listing. Holiday hours may differ.</p>
+        </div>
+      </div>
+      <figure class="map" data-sc-in>
+        <img src="assets/front.jpg" width="640" height="639" alt="The shop front at 120 Main St, with the Herb n' Spice Sandwich Co. sign over the door" loading="lazy">
+        <figcaption class="map__cap">The shop, before opening day</figcaption>
+        <div class="map__card"><p><b>120 Main St</b><br>Hornell, NY 14843</p><a href="https://www.google.com/maps/search/?api=1&amp;query=120+Main+St+Hornell+NY+14843">Open in Google Maps</a></div>
+      </figure>
+    </div>
+    <footer class="foot">
+      <div class="foot__in">
+        <img src="assets/logo.jpg" width="40" height="40" alt="">
+        <span>Concept redesign, not affiliated with or endorsed by Herb n' Spice Sandwich Co. Content and photos from herbsnspicehornell.com and herbnspiceco.com. Hours and reviews from the shop's Google listing.</span>
+        <nav aria-label="Footer">
+          <a href="#menu">Menu</a>
+          <button type="button" class="foot__btn" data-concept-order>Order Online</button>
+        </nav>
+      </div>
+    </footer>
+  </section>
+
+</main>
+
+<dialog class="lb" aria-label="Photo">
+  <button type="button" data-lb-close>Close</button>
+  <img alt="">
+  <p></p>
+</dialog>
+
+<style>.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}</style>
+<script src="scrollcraft.js"></script>
+<script>
+ScrollCraft.mount(document.body);
+
+/* ---------------------------------------------------------------------------
+   The signature move: the menu builds the sandwich.
+   The board reads the sandwich list. The item under the reading line is the one
+   on the board; how far you have scrolled through that item is how much of it
+   is built. Scroll back and it comes apart. Everything is computed from the
+   real ingredient text in the list markup above.
+--------------------------------------------------------------------------- */
+/* open or close every menu item at once */
+(function openAll() {
+  var btn = document.querySelector('[data-open-all]');
+  if (!btn) return;
+  var items = Array.prototype.slice.call(document.querySelectorAll('.tk'));
+  function sync() {
+    var all = items.every(function (d) { return d.open; });
+    btn.textContent = all ? 'Close all' : 'Open all';
+    btn.setAttribute('aria-pressed', all ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function () {
+    var open = !items.every(function (d) { return d.open; });
+    items.forEach(function (d) { d.open = open; });
+    sync();
+  });
+  items.forEach(function (d) { d.addEventListener('toggle', sync); });
+})();
+
+/* the index marks where you are */
+(function indexNav() {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.index a'));
+  var map = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function upd() {
+    var y = innerHeight * 0.4, on = -1;
+    map.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= y) on = i; });
+    links.forEach(function (a, i) { if (i === on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
+  upd();
+})();
+
+/* gallery lightbox */
+(function lightbox() {
+  var dlg = document.querySelector('dialog.lb');
+  if (!dlg || !dlg.showModal) return;
+  var img = dlg.querySelector('img'), cap = dlg.querySelector('p');
+  document.querySelectorAll('.shot button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.querySelector('img');
+      img.src = i.currentSrc || i.src; img.alt = i.alt;
+      cap.textContent = b.parentNode.querySelector('figcaption').textContent;
+      dlg.showModal();
+    });
+  });
+  dlg.querySelector('[data-lb-close]').addEventListener('click', function () { dlg.close(); });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+})();
+
+/* concept build: ordering is not connected */
+(function conceptOrder() {
+  var t = document.createElement('p'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t);
+  var timer;
+  document.querySelectorAll('[data-concept-order]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      t.textContent = 'Concept preview: online ordering is not connected here.';
+      t.classList.add('on'); clearTimeout(timer); timer = setTimeout(function () { t.classList.remove('on'); }, 2800);
+    });
+  });
+})();
+/* hours: today's row + open/closed, in the shop's own time zone */
+(function () {
+  var H = { 2: [8, 15], 3: [8, 15], 4: [8, 15], 5: [8, 15], 6: [10, 15] };
+  var DAYS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  var parts;
+  try {
+    parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+  } catch (e) { return; }
+  var get = function (t) { var p = parts.filter(function (x) { return x.type === t; })[0]; return p ? p.value : ''; };
+  var day = DAYS[get('weekday')], mins = (+get('hour') % 24) * 60 + +get('minute');
+  if (day === undefined) return;
+  var row = document.querySelector('.hours tr[data-day="' + day + '"]');
+  if (row) row.setAttribute('data-today', '');
+  var fmt = function (h) { return (h % 12 || 12) + (h < 12 ? ' AM' : ' PM'); };
+  var t = H[day], open = !!t && mins >= t[0] * 60 && mins < t[1] * 60, msg;
+  if (open) msg = 'Open now · until ' + fmt(t[1]);
+  else if (t && mins < t[0] * 60) msg = 'Closed · opens ' + fmt(t[0]) + ' today';
+  else {
+    for (var i = 1; i <= 7; i++) { var d = (day + i) % 7; if (H[d]) { msg = 'Closed · opens ' + ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d] + ' ' + fmt(H[d][0]); break; } }
+  }
+  document.querySelectorAll('[data-status]').forEach(function (el) { el.textContent = msg; el.setAttribute('data-open', open ? 'true' : 'false'); });
+})();
+</script>
+</body>
+</html>
