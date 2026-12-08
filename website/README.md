@@ -1,34 +1,60 @@
-# Ridgeline Chiropractic & Wellness: website template
+# Ridgeline Chiropractic & Wellness website
 
-A static, dependency-free website for a chiropractic practice. Its layout and style are modelled on an editorial chiropractic site: cream paper, serif display type, mono labels and hairline rules.
+A static, dependency-free website for a **fictional** chiropractic practice. Every name, address, phone number (555-01xx) and review is a placeholder. The reviews are labelled as samples on the page.
 
-**Ridgeline, Dr. Elena Marsh, the addresses, the phone numbers (555-01xx) and the reviews are all placeholders.** Replace them with your practice's real details before you publish.
+## Design
+
+- **Palette:** hemlock `#16322a`, birch `#eef0ea`, lake `#3d6b7d` and goldenrod `#e0a52b`. Goldenrod is only used for actions and "you are here".
+- **Type:** one family, [Archivo](https://fonts.google.com/specimen/Archivo). Headlines use its expanded width at heavy weights; body text is normal width.
+- **Signature element:** on wide screens, the homepage has a vertebrae-shaped section index on the left edge. It fills in as you scroll.
+- **First-visit timeline:** each step's bar is sized by its minutes (10, 15, 20, 10).
 
 ## Pages
 
 | File | Contents |
 | --- | --- |
-| `index.html` | Hero, credentials strip, 4-step method, services list, meet-the-doctor, review carousel, both offices with live hours |
-| `about.html` | Doctor's story, timeline, certifications |
-| `services.html` | Six services, each with an anchor (`#adjustments`, `#massage`, …) and quick facts |
+| `index.html` | Hero and panorama with a live "Today at Ridgeline" card, first-visit timeline, services, doctor, reviews, journal and offices |
+| `about.html` | Doctor's story, career timeline, training |
+| `services.html` | Six services with anchors (`#adjustments`, `#massage`, `#cupping`, `#pediatric`, `#prenatal`, `#back-pain`) |
 | `conditions.html` | Conditions treated, plus an FAQ |
-| `locations.html` | Both offices with a map illustration, directions link and hours |
-| `contact.html` | Contact details and an appointment request form (`#book`) |
+| `locations.html` | Both offices with maps, hours, parking and directions |
+| `journal.html` | Article index |
+| `journal-*.html` | Three articles: hips and back pain, sciatica vs. muscle strain, infant head tilt |
+| `book.html` | Appointment request form, saved to Supabase |
 
-## Features
+## Booking requests (Supabase)
 
-- Responsive from 360px phones to wide desktop, with a mobile menu
-- **Live office hours**: highlights today's row and shows *Open now / Closed now* in Eastern Time. Hours come from each `<tr data-hours="08:30-12:00,14:30-18:00">`.
-- Review carousel with keyboard-accessible arrows and dots, auto-advance (paused on hover and focus) and reduced-motion support
-- The contact form opens the visitor's email app pre-filled. It needs no backend. To use a form service such as Formspree or Netlify Forms, replace the submit handler in `assets/js/main.js`.
-- Scroll reveals that never hide content when JavaScript is off
+The form on `book.html` saves each request to the **`booking_requests`** table in the Supabase project **ridgeline-booking** (`fbysnoenpekivaortxmk`, us-east-1).
 
-## Customising
+- **Reading requests:** open the Supabase dashboard, then Table Editor, then `booking_requests`. Update the `status` column as you go (`new`, `contacted`, `booked`, `closed`).
+- **Security:**
+  - The key in `assets/js/main.js` is the project's *publishable* key. It can only **insert** these form fields.
+  - Row level security is on, and visitors cannot read, update or delete rows.
+  - Database checks limit field lengths and the allowed values for office, visit type and preferred time.
+  - A hidden "leave this empty" field silently drops simple bots.
+- **Privacy:** the form asks for contact details and a short reason only. It tells patients to keep medical history for the visit. For a real practice, check HIPAA obligations before collecting health details online. A Supabase BAA is only available on paid plans.
+- **Notifications:** nothing emails you when a request arrives yet. To add that, create a Supabase Database Webhook or Edge Function on insert that sends an email through a provider such as Resend.
+- **Other setups:** to use another backend, change `SUPABASE_URL` and `SUPABASE_KEY`, or the `fetch` call, at the top of `assets/js/main.js`.
 
-- **Colors and fonts**: CSS variables at the top of `assets/css/styles.css`
-- **Booking link**: every "Book" button points to `contact.html#book`. Search for it and replace it with your online booking URL (Setmore, Jane, ChiroTouch and so on) if you have one.
-- **Images**: `assets/img/hero.svg` and `assets/img/care.svg` are illustrated placeholders. Swap in real photos with the same `<img>` tags (recommended ratios are 6:7 for the hero and 4:5 for the doctor photo).
-- **Maps**: the location maps are stylised illustrations. Replace them with a Google Maps embed `<iframe>` if you prefer.
+## Photos
+
+The pages expect these files in `assets/img/photos/`:
+
+| File | Used for | Source size |
+| --- | --- | --- |
+| `hero.jpg` | Homepage panorama | 1536 × 864 |
+| `doctor.jpg` | Doctor portrait | 1024 × 1280 |
+| `assessment.jpg` | Services, sciatica article | 1536 × 1024 |
+| `massage.jpg` | Massage service | 1536 × 1024 |
+| `pediatric.jpg` | Pediatric service, head-tilt article | 1536 × 1024 |
+| `office.jpg` | Alder Creek office | 1536 × 1024 |
+| `stretch.jpg` | Hips article | 1536 × 1024 |
+
+The photos are AI-generated and come from the Figma file "Ridgeline website photos". **If a photo file is missing, its frame shows the ridgeline illustration (`assets/img/hero.svg`) instead,** so the site never shows a broken image.
+
+## Live hours
+
+Office hours live in each table row (`data-hours="08:30-12:00,14:30-18:00"`) and in each status badge (`data-week`). The page shows today's row and messages like "Open until 6pm" or "Opens tomorrow at 9am", in Eastern Time.
 
 ## Run locally
 
@@ -38,4 +64,6 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Any static host works: GitHub Pages, Netlify, Cloudflare Pages or S3.
+It works on any static host: GitHub Pages, Netlify, Cloudflare Pages or S3.
+
+Launch copy for email and social media is in `../marketing/launch-kit.md`.
